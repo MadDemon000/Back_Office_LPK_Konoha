@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Karyawan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class KaryawanSeeder extends Seeder
 {
@@ -42,12 +42,22 @@ class KaryawanSeeder extends Seeder
         ];
 
         foreach ($karyawan as $data) {
+            Karyawan::updateOrCreate(
+                ['employee_id' => $data['employee_id']],
+                [
+                    'nama' => $data['name'],
+                    'jabatan' => $data['role'],
+                    'no_hp' => null,
+                    'alamat' => null,
+                ]
+            );
+
             User::updateOrCreate(
                 ['employee_id' => $data['employee_id']],
                 [
                     'name' => $data['name'],
                     'email' => $data['email'],
-                    'password' => Hash::make($data['password']),
+                    'password' => $data['password'],
                     'role' => $data['role'],
                 ]
             );

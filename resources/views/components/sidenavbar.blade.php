@@ -64,7 +64,7 @@
                                 <li><a href="#"
                                         class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Pengaturan
                                         Akun</a></li> --}}
-                                <li><a href="#"
+                                <li><a href="{{ route('logout') }}"
                                         class="block px-4 py-2 text-sm text-[#c6353b] hover:bg-red-50">Keluar</a></li>
                             </ul>
                         </div>
@@ -110,10 +110,10 @@
                 <!-- 2. Siswa -->
                 <li class="relative flex items-center">
                     <span
-                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('siswa.*') ? $activeBarClass : $defaultBarClass }}"></span>
-                    <a href="#"
-                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('siswa.*') ? $activeClass : $defaultClass }}">
-                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('siswa.*') ? $activeIcon : $defaultIcon }}"
+                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('siswa') ? $activeBarClass : $defaultBarClass }}"></span>
+                    <a href="{{ route('siswa.index') }}"
+                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('siswa.index') ? $activeClass : $defaultClass }}">
+                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('siswa.index') ? $activeIcon : $defaultIcon }}"
                             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
