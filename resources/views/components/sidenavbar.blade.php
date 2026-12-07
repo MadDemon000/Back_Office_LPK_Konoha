@@ -64,12 +64,15 @@
                                 <li><a href="#"
                                         class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Pengaturan
                                         Akun</a></li> --}}
-                                <li><a href="{{ route('logout') }}"
-                                        class="block px-4 py-2 text-sm text-[#c6353b] hover:bg-red-50">Keluar</a></li>
+                                <li>
+                                    <a href="{{ route('logout') }}"
+                                        class="block px-4 py-2 text-sm text-[#c6353b] hover:bg-red-50">Keluar</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </nav>
@@ -170,10 +173,10 @@
                 <!-- 6. Sertifikasi -->
                 <li class="relative flex items-center">
                     <span
-                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('sertifikasi.*') ? $activeBarClass : $defaultBarClass }}"></span>
-                    <a href="#"
-                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('sertifikasi.*') ? $activeClass : $defaultClass }}">
-                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('sertifikasi.*') ? $activeIcon : $defaultIcon }}"
+                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('sertifikasi') ? $activeBarClass : $defaultBarClass }}"></span>
+                    <a href="{{ route('sertifikasi') }}"
+                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('sertifikasi') ? $activeClass : $defaultClass }}">
+                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('sertifikasi') ? $activeIcon : $defaultIcon }}"
                             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
@@ -202,7 +205,8 @@
             <!-- Motto LPK di Bagian Bawah Sidebar -->
             <div class="mt-auto pt-9 pb-2 px-2 text-center select-none">
                 <div class="relative border border-slate-500/40 rounded-xl pt-7 pb-3.5 px-3 bg-[#142344]/60">
-                    <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#142344] px-2 text-4xl leading-none">🌸
+                    <div class="absolute -top-5 left-1/2 -translate-x-1/2 bg-[#142344] px-2 text-4xl leading-none">
+                        🌸
                     </div>
 
                     <p class="text-xs leading-relaxed text-slate-200 font-normal">
@@ -221,10 +225,19 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 const items = document.querySelectorAll('#sidebar-menu > li');
-                const activeClasses = ['bg-gradient-to-r', 'from-[#c6353b]', 'to-[#d94e67]', 'text-white', 'shadow-md',
+                const activeClasses = [
+                    'bg-gradient-to-r',
+                    'from-[#c6353b]',
+                    'to-[#d94e67]',
+                    'text-white',
+                    'shadow-md',
                     'shadow-[#c6353b]/30'
                 ];
-                const defaultClasses = ['text-slate-200', 'hover:text-white', 'hover:bg-[#1e325c]'];
+                const defaultClasses = [
+                    'text-slate-200',
+                    'hover:text-white',
+                    'hover:bg-[#1e325c]'
+                ];
 
                 items.forEach(item => {
                     const link = item.querySelector('.sidebar-link');
@@ -242,7 +255,8 @@
                             }
                             if (otherIcon) {
                                 otherIcon.classList.remove('text-white');
-                                otherIcon.classList.add('text-slate-300', 'group-hover:text-white');
+                                otherIcon.classList.add('text-slate-300',
+                                    'group-hover:text-white');
                             }
                             if (otherBar) {
                                 otherBar.classList.remove('opacity-100', 'scale-y-100');
