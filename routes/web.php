@@ -17,4 +17,7 @@ Route::post('/siswa', [SiswaController::class, 'store'])->name('siswa.store');
 Route::put('/siswa/{siswa}', [SiswaController::class, 'update'])->name('siswa.update');
 Route::delete('/siswa/{siswa}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
 
-Route::get('/guru', [GuruController::class, 'guru'])->name('guru');
+Route::get('/guru', [GuruController::class, 'index'])->name('guru.index');
+Route::post('/guru', [GuruController::class, 'store'])->name('guru.store');
+Route::put('/guru/{guru}', [GuruController::class, 'update'])->name('guru.update');
+Route::delete('/guru/{guru}', [GuruController::class, 'destroy'])->name('guru.destroy');
