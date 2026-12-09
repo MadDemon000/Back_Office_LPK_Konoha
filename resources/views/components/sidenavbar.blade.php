@@ -140,10 +140,10 @@
                 <!-- 4. Kelas & Jadwal -->
                 <li class="relative flex items-center">
                     <span
-                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('kelas.*') ? $activeBarClass : $defaultBarClass }}"></span>
-                    <a href="#"
-                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('kelas.*') ? $activeClass : $defaultClass }}">
-                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('kelas.*') ? $activeIcon : $defaultIcon }}"
+                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('kelas-jadwal.index') ? $activeBarClass : $defaultBarClass }}"></span>
+                    <a href="{{ route('kelas.index') }}"
+                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('kelas-jadwal.index') ? $activeClass : $defaultClass }}">
+                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('kelas-jadwal.index') ? $activeIcon : $defaultIcon }}"
                             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
