@@ -189,7 +189,7 @@
                 <li class="relative flex items-center">
                     <span
                         class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('pembayaran.*') ? $activeBarClass : $defaultBarClass }}"></span>
-                    <a href="#"
+                    <a href="{{ route('pembayaran.index') }}"
                         class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('pembayaran.*') ? $activeClass : $defaultClass }}">
                         <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('pembayaran.*') ? $activeIcon : $defaultIcon }}"
                             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
