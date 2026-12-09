@@ -8,8 +8,11 @@ use Illuminate\Support\Facades\DB;
 class Siswa extends Model
 {
     protected $table = 'siswas';
+
     protected $primaryKey = 'siswa_id';
+
     public $incrementing = false;
+
     protected $keyType = 'int';
 
     protected $fillable = [
@@ -44,7 +47,7 @@ class Siswa extends Model
             $prefix = (string) now()->year; // "2026"
 
             $siswa->siswa_id = DB::transaction(function () use ($prefix) {
-                $last = static::where('siswa_id', 'like', $prefix . '%')
+                $last = static::where('siswa_id', 'like', $prefix.'%')
                     ->orderBy('siswa_id', 'desc')
                     ->lockForUpdate()
                     ->first();
@@ -56,8 +59,14 @@ class Siswa extends Model
                 $nextNumber = $lastSequence + 1;
 
                 // 2026 + 001 -> 2026001, lalu 2026002, dst.
-                return (int) ($prefix . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT));
+                return (int) ($prefix.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT));
             });
         });
     }
+
+    public function sertifikasis()
+    {
+        return $this->hasMany(Sertifikasi::class, 'id_siswa', 'siswa_id');
+    }
 }
+
