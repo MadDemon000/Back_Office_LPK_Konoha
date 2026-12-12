@@ -158,10 +158,10 @@
                 <!-- 5. Nilai & Absensi -->
                 <li class="relative flex items-center">
                     <span
-                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('nilai.*') ? $activeBarClass : $defaultBarClass }}"></span>
-                    <a href="#"
-                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('nilai.*') ? $activeClass : $defaultClass }}">
-                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('nilai.*') ? $activeIcon : $defaultIcon }}"
+                        class="sidebar-bar absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] shadow-[0_0_10px_rgba(225,29,72,0.8)] transition-all duration-200 {{ request()->routeIs('nilai-absen.index') ? $activeBarClass : $defaultBarClass }}"></span>
+                    <a href="{{ route('nilai-absen.index') }}"
+                        class="sidebar-link flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('nilai-absen.index') ? $activeClass : $defaultClass }}">
+                        <svg class="sidebar-icon w-5 h-5 transition-colors {{ request()->routeIs('nilai-absen.index') ? $activeIcon : $defaultIcon }}"
                             fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
