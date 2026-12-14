@@ -22,6 +22,7 @@
     </div>
 
     @stack('script')
+    @include('sweetalert::alert')
 </body>
 
 </html>
