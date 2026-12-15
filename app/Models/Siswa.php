@@ -68,5 +68,17 @@ class Siswa extends Model
     {
         return $this->hasMany(Sertifikasi::class, 'id_siswa', 'siswa_id');
     }
+
+
+    public function nilai()
+    {
+        return $this->hasMany(Nilai::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function absensis()
+    {
+        return $this->hasMany(Absensi::class, 'siswa_id', 'siswa_id');
+    }
+
 }
 
