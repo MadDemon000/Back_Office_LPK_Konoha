@@ -1,7 +1,7 @@
 @extends('layout')
 
 @section('content')
-    @php
+    <?php
         $totalSiswa = $siswas->count();
 
         $sudahDiterbitkan = $siswas
@@ -11,10 +11,10 @@
             ->count();
 
         $belumDiterbitkan = $totalSiswa - $sudahDiterbitkan;
-    @endphp
+    ?>
 
-    {{-- NOTIFIKASI BERHASIL --}}
-    @if (session('success'))
+    
+    @if(session('success'))
         <div class="flex items-center gap-3 p-4 mb-5 text-sm text-green-800 bg-green-50 border border-green-200 rounded-xl"
             role="alert">
             <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -34,8 +34,8 @@
         </div>
     @endif
 
-    {{-- NOTIFIKASI GAGAL --}}
-    @if (session('error'))
+    
+    @if(session('error'))
         <div class="flex items-center gap-3 p-4 mb-5 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl"
             role="alert">
             <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -55,22 +55,22 @@
         </div>
     @endif
 
-    {{-- NOTIFIKASI VALIDASI --}}
-    @if ($errors->any())
+    
+    @if($errors->any())
         <div class="p-4 mb-5 text-sm text-red-800 bg-red-50 border border-red-200 rounded-xl" role="alert">
             <p class="font-semibold mb-2">Periksa kembali data berikut:</p>
 
             <ul class="list-disc ms-5 space-y-1">
-                @foreach ($errors->all() as $error)
+                @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
         </div>
     @endif
 
-    <div class="min-h-full bg-[#F1F4F9] p-5 md:p-7 lg:p-8">
+    <div class="min-h-full">
 
-        {{-- HEADER --}}
+        
         <div class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div>
                 <div class="mb-2 flex items-center gap-2">
@@ -85,14 +85,14 @@
                 </p>
             </div>
 
-            {{-- MODAL TAMBAH SERTIFIKAT --}}
+            
             @include('sertifikasi.modal')
         </div>
 
-        {{-- STATISTIK --}}
+        
         <div class="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
-            {{-- TOTAL SISWA --}}
+            
             <div
                 class="group cursor-pointer rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#142344]/30 hover:shadow-xl hover:shadow-[#142344]/10">
                 <div class="flex items-center justify-between gap-4">
@@ -100,6 +100,7 @@
                         <p class="text-sm font-medium text-gray-500">Total Siswa</p>
                         <h2 class="mt-2 text-3xl font-bold text-[#142344]">
                             {{ $totalSiswa }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Data siswa terdaftar</p>
                     </div>
@@ -114,7 +115,7 @@
                 </div>
             </div>
 
-            {{-- SUDAH DITERBITKAN --}}
+            
             <div
                 class="group cursor-pointer rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-green-600/40 hover:shadow-xl hover:shadow-green-700/10">
                 <div class="flex items-center justify-between gap-4">
@@ -122,6 +123,7 @@
                         <p class="text-sm font-medium text-gray-500">Sudah Diterbitkan</p>
                         <h2 class="mt-2 text-3xl font-bold text-green-700">
                             {{ $sudahDiterbitkan }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Sertifikat berhasil diterbitkan</p>
                     </div>
@@ -136,7 +138,7 @@
                 </div>
             </div>
 
-            {{-- BELUM DITERBITKAN --}}
+            
             <div
                 class="group cursor-pointer rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#C82036]/40 hover:shadow-xl hover:shadow-[#C82036]/10">
                 <div class="flex items-center justify-between gap-4">
@@ -144,6 +146,7 @@
                         <p class="text-sm font-medium text-gray-500">Belum Diterbitkan</p>
                         <h2 class="mt-2 text-3xl font-bold text-[#C82036]">
                             {{ $belumDiterbitkan }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Menunggu penerbitan sertifikat</p>
                     </div>
@@ -160,10 +163,10 @@
 
         </div>
 
-        {{-- TABEL SISWA --}}
+        
         <div class="overflow-hidden rounded-2xl border border-[#142344]/10 bg-white shadow-sm">
 
-            {{-- HEADER TABEL --}}
+            
             <div class="border-b border-gray-100 p-5">
                 <div class="mb-4">
                     <h2 class="text-lg font-bold text-[#142344]">Daftar Siswa</h2>
@@ -172,10 +175,10 @@
                     </p>
                 </div>
 
-                {{-- PENCARIAN & FILTER --}}
+                
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
-                    {{-- SEARCH --}}
+                    
                     <div class="relative w-full md:max-w-md">
                         <svg class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
@@ -187,15 +190,15 @@
                             class="w-full rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#142344] outline-none transition placeholder:text-gray-400 focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
                     </div>
 
-                    {{-- FILTER --}}
+                    
                     <div class="flex gap-3">
 
-                        {{-- FILTER TINGKAT --}}
+                        
                         <div class="relative">
                             <select id="filterTingkat"
                                 class="w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
                                 <option value="">Semua tingkat</option>
-                                @foreach ($siswas->pluck('tingkat')->filter()->unique()->sort() as $tingkat)
+                                @foreach($siswas->pluck('tingkat')->filter()->unique()->sort() as $tingkat)
                                     <option value="{{ strtolower($tingkat) }}">{{ $tingkat }}</option>
                                 @endforeach
                             </select>
@@ -206,7 +209,7 @@
                             </svg>
                         </div>
 
-                        {{-- FILTER STATUS --}}
+                        
                         <div class="relative">
                             <select id="filterStatus"
                                 class="w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
@@ -225,7 +228,7 @@
                 </div>
             </div>
 
-            {{-- ISI TABEL --}}
+            
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
 
@@ -243,43 +246,48 @@
 
                     <tbody id="tabelSiswa" class="divide-y divide-gray-100">
 
-                        @forelse ($siswas as $index => $siswa)
+                        @forelse($siswas as $index => $siswa)
                             <tr class="transition duration-150 hover:bg-[#F5A8B7]/10"
                                 data-tingkat="{{ strtolower($siswa->tingkat ?? '') }}"
                                 data-status="{{ $siswa->status == 'lulus' && $siswa->sertifikasis->isNotEmpty() ? 'sudah' : 'belum' }}"
                                 data-batch="{{ strtolower($siswa->batch ?? '') }}">
 
-                                {{-- NOMOR --}}
+                                
                                 <td class="px-5 py-4 text-gray-500">
                                     {{ $index + 1 }}
+
                                 </td>
 
-                                {{-- ID SISWA --}}
+                                
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">
                                     {{ $siswa->siswa_id }}
+
                                 </td>
 
-                                {{-- NAMA --}}
+                                
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">
                                     {{ $siswa->nama }}
+
                                 </td>
 
-                                {{-- EMAIL --}}
+                                
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-500">
                                     {{ $siswa->email ?? '-' }}
+
                                 </td>
 
-                                {{-- TINGKAT --}}
+                                
                                 <td class="px-5 py-4">
                                     <span
                                         class="inline-flex rounded-md bg-[#EAF0FA] px-3 py-1 text-xs font-semibold text-[#142344]">
                                         {{ $siswa->tingkat }}
+
                                     </span>
                                 </td>
 
-                                {{-- STATUS SERTIFIKAT --}}
+                                
                                 <td class="px-5 py-4">
-                                    @if ($siswa->status == 'lulus' && $siswa->sertifikasis->isNotEmpty())
+                                    @if($siswa->status == 'lulus' && $siswa->sertifikasis->isNotEmpty())
                                         <span
                                             class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-green-600"></span>
@@ -294,13 +302,13 @@
                                     @endif
                                 </td>
 
-                                {{-- AKSI --}}
+                                
                                 <td class="px-5 py-4 text-center">
-                                    @if ($siswa->status != 'lulus')
+                                    @if($siswa->status != 'lulus')
                                         <span class="text-gray-400 text-xs font-medium">
                                             Tidak Tersedia
                                         </span>
-                                    @elseif ($siswa->sertifikasis->isEmpty())
+                                    @elseif($siswa->sertifikasis->isEmpty())
                                         <span class="text-yellow-600 text-xs font-medium">
                                             Belum Diterbitkan
                                         </span>
@@ -320,13 +328,13 @@
                                     Belum ada data siswa.
                                 </td>
                             </tr>
-                        @endforelse
+                        @endif
 
                     </tbody>
                 </table>
             </div>
 
-            {{-- FOOTER TABEL --}}
+            
             <div class="border-t border-gray-100 bg-[#FAFBFD] px-5 py-4">
                 <p class="text-xs text-gray-500">
                     Menampilkan <span id="jumlahTampil">{{ $totalSiswa }}</span> data siswa.
@@ -336,7 +344,7 @@
         </div>
         @include('sertifikasi.riwayat')
 
-        {{-- INFORMASI --}}
+        
         <div class="mt-6 flex items-start gap-3 rounded-xl border border-[#142344]/10 bg-white p-4 shadow-sm">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FA] text-[#142344]">
                 <svg class="h-5 w-5 text-[#C82036]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -357,7 +365,7 @@
 
     </div>
 
-    {{-- JAVASCRIPT PENCARIAN DAN FILTER --}}
+    
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const searchInput = document.getElementById('searchSiswa');
@@ -399,3 +407,4 @@
         });
     </script>
 @endsection
+

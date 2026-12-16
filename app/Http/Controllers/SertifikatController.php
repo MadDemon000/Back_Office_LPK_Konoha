@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Sertifikasi;
 use App\Models\Siswa;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class SertifikatController extends Controller
@@ -50,8 +51,11 @@ class SertifikatController extends Controller
                 ->with('error', 'Siswa ini sudah memiliki sertifikat.');
         }
 
-        // Format nomor sertifikat
-        $prefix = 'LPK-KNH/SERT/N3/2026/';
+        // Format nomor sertifikat: tingkat mengikuti data siswa, tahun mengikuti tanggal terbit
+        $tingkat = strtoupper(trim($siswa->tingkat));
+        $tahun = Carbon::parse($data['tanggal_terbit'])->format('Y');
+
+        $prefix = 'LPK-KNH/SERT/'.$tingkat.'/'.$tahun.'/';
 
         // Mengambil nomor urut sertifikat terakhir
         $nomorTerakhir = Sertifikasi::where(

@@ -100,8 +100,8 @@
                         </label>
 
                         <div class="rounded-lg border border-[#142344]/15 bg-[#F1F4F9] px-4 py-3">
-                            <p class="text-sm font-bold tracking-wide text-[#142344]">
-                                LPK-KNH/SERT/N3/2026/XXX
+                            <p id="previewNomor" class="text-sm font-bold tracking-wide text-[#142344]">
+                                LPK-KNH/SERT/.../{{ date('Y') }}/XXX
                             </p>
 
                             <p class="mt-1 text-xs text-gray-500">
@@ -152,12 +152,26 @@
         const pilihSiswa = document.getElementById('id_siswa');
         const namaSiswa = document.getElementById('nama');
         const tingkatSiswa = document.getElementById('tingkat');
+        const tanggalTerbit = document.getElementById('tanggal_terbit');
+        const previewNomor = document.getElementById('previewNomor');
+
+        // Pratinjau nomor: tingkat dari data siswa, tahun dari tanggal terbit
+        function perbaruiNomor() {
+            const tingkat = (tingkatSiswa.value || '').trim().toUpperCase() || '...';
+            const tahun = tanggalTerbit.value ? tanggalTerbit.value.slice(0, 4) : new Date().getFullYear();
+
+            previewNomor.textContent = 'LPK-KNH/SERT/' + tingkat + '/' + tahun + '/XXX';
+        }
 
         pilihSiswa.addEventListener('change', function() {
             const pilihan = this.options[this.selectedIndex];
 
             namaSiswa.value = pilihan.dataset.nama || '';
             tingkatSiswa.value = pilihan.dataset.tingkat || '';
+            perbaruiNomor();
         });
+
+        tanggalTerbit.addEventListener('change', perbaruiNomor);
+        perbaruiNomor();
     });
 </script>

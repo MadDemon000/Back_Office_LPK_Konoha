@@ -1,18 +1,21 @@
 @extends('layout')
 
-@section('title', 'Riwayat Pembayaran')
+@section('title','Riwayat Pembayaran')
 
 @section('content')
 
-    <div class="p-6">
+    <div>
 
-        {{-- HEADER --}}
+        
         <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-[#142344]">
-                    Riwayat Pembayaran
-                </h1>
-                <p class="mt-1 text-sm text-gray-500">
+                <div class="mb-2 flex items-center gap-2">
+                    <span class="h-7 w-1 rounded-full bg-[#C82036]"></span>
+                    <h1 class="text-2xl font-bold tracking-tight text-[#142344]">
+                        Riwayat Pembayaran
+                    </h1>
+                </div>
+                <p class="ml-3 text-sm text-gray-500">
                     Daftar riwayat tagihan dan transaksi pembayaran siswa.
                 </p>
             </div>
@@ -27,7 +30,7 @@
             </a>
         </div>
 
-        {{-- INFORMASI SISWA --}}
+        
         <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <h2 class="mb-4 text-lg font-bold text-[#142344]">
                 Informasi Siswa
@@ -38,6 +41,7 @@
                     <p class="text-sm text-gray-500">ID Siswa</p>
                     <p class="font-semibold text-gray-800">
                         {{ $siswa->siswa_id }}
+
                     </p>
                 </div>
 
@@ -45,6 +49,7 @@
                     <p class="text-sm text-gray-500">Nama Siswa</p>
                     <p class="font-semibold text-gray-800">
                         {{ $siswa->nama }}
+
                     </p>
                 </div>
 
@@ -52,17 +57,18 @@
                     <p class="text-sm text-gray-500">Tingkat</p>
                     <p class="font-semibold text-gray-800">
                         {{ $siswa->tingkat }}
+
                     </p>
                 </div>
             </div>
         </div>
 
-        {{-- RINGKASAN --}}
-        @php
+        
+        <?php
             $totalTagihan = $pembayarans->sum('jumlah_tagihan');
             $totalDibayar = $pembayarans->sum('jumlah_bayar');
             $sisaTagihan = $totalTagihan - $totalDibayar;
-        @endphp
+        ?>
 
         <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
@@ -70,6 +76,7 @@
                 <p class="text-sm text-gray-500">Total Tagihan</p>
                 <h3 class="mt-2 text-xl font-bold text-[#142344]">
                     Rp{{ number_format($totalTagihan, 0, ',', '.') }}
+
                 </h3>
             </div>
 
@@ -77,6 +84,7 @@
                 <p class="text-sm text-gray-500">Total Dibayar</p>
                 <h3 class="mt-2 text-xl font-bold text-green-600">
                     Rp{{ number_format($totalDibayar, 0, ',', '.') }}
+
                 </h3>
             </div>
 
@@ -84,12 +92,13 @@
                 <p class="text-sm text-gray-500">Sisa Tagihan</p>
                 <h3 class="mt-2 text-xl font-bold text-red-600">
                     Rp{{ number_format($sisaTagihan, 0, ',', '.') }}
+
                 </h3>
             </div>
 
         </div>
 
-        {{-- TABEL RIWAYAT TAGIHAN --}}
+        
         <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
 
             <div class="border-b border-gray-200 px-5 py-4">
@@ -116,44 +125,51 @@
 
                     <tbody class="divide-y divide-gray-100">
 
-                        @forelse ($pembayarans as $index => $item)
+                        @forelse($pembayarans as $index => $item)
 
                             <tr class="hover:bg-gray-50">
                                 <td class="px-5 py-4">
                                     {{ $index + 1 }}
+
                                 </td>
 
                                 <td class="px-5 py-4 font-medium text-gray-800">
                                     {{ $item->pembayaran_id }}
+
                                 </td>
 
                                 <td class="px-5 py-4 capitalize">
                                     {{ $item->jenis_pembayaran }}
+
                                 </td>
 
                                 <td class="px-5 py-4">
                                     {{ $item->periode ?? '-' }}
+
                                 </td>
 
                                 <td class="px-5 py-4">
                                     Rp{{ number_format($item->jumlah_tagihan, 0, ',', '.') }}
+
                                 </td>
 
                                 <td class="px-5 py-4 text-green-600">
                                     Rp{{ number_format($item->jumlah_bayar, 0, ',', '.') }}
+
                                 </td>
 
                                 <td class="px-5 py-4 text-red-600">
                                     Rp{{ number_format($item->jumlah_tagihan - $item->jumlah_bayar, 0, ',', '.') }}
+
                                 </td>
 
                                 <td class="px-5 py-4">
-                                    @if ($item->status == 'lunas')
+                                    @if($item->status == 'lunas')
                                         <span
                                             class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                                             Lunas
                                         </span>
-                                    @elseif ($item->status == 'sebagian')
+                                    @elseif($item->status == 'sebagian')
                                         <span
                                             class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
                                             Sebagian
@@ -166,7 +182,7 @@
                                 </td>
                             </tr>
 
-                            {{-- DETAIL TRANSAKSI --}}
+                            
                             <tr class="bg-gray-50">
                                 <td colspan="8" class="px-5 py-4">
 
@@ -174,7 +190,7 @@
                                         Detail Transaksi Pembayaran
                                     </p>
 
-                                    @if ($item->detailPembayarans->count() > 0)
+                                    @if($item->detailPembayarans->count() > 0)
                                         <div class="overflow-x-auto">
                                             <table class="w-full text-left text-xs">
 
@@ -190,24 +206,27 @@
 
                                                 <tbody class="divide-y divide-gray-200">
 
-                                                    @foreach ($item->detailPembayarans as $detail)
+                                                    @foreach($item->detailPembayarans as $detail)
                                                         <tr>
                                                             <td class="px-3 py-3">
                                                                 {{ \Carbon\Carbon::parse($detail->tanggal_bayar)->format('d-m-Y') }}
+
                                                             </td>
 
                                                             <td class="px-3 py-3 font-semibold text-green-600">
                                                                 Rp{{ number_format($detail->jumlah_bayar, 0, ',', '.') }}
+
                                                             </td>
 
                                                             <td class="px-3 py-3 capitalize">
                                                                 {{ $detail->metode_pembayaran ?? '-' }}
+
                                                             </td>
 
                                                             <td class="px-3 py-3">
-                                                                @if ($detail->bukti_pembayaran)
+                                                                @if($detail->bukti_pembayaran)
                                                                     <button type="button"
-                                                                        onclick="lihatBukti('{{ asset('storage/' . $detail->bukti_pembayaran) }}')"
+                                                                        onclick="lihatBukti('{{ route('pembayaran.bukti', ['path' => $detail->bukti_pembayaran]) }}')"
                                                                         class="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
 
                                                                         <svg class="h-4 w-4" fill="none"
@@ -228,6 +247,7 @@
 
                                                             <td class="px-3 py-3">
                                                                 {{ $detail->catatan ?? '-' }}
+
                                                             </td>
                                                         </tr>
                                                     @endforeach
@@ -252,7 +272,7 @@
                                 </td>
                             </tr>
 
-                        @endforelse
+                        @endif
 
                     </tbody>
                 </table>
@@ -262,3 +282,4 @@
     </div>
 @include('pembayaran.modal-bukti')
 @endsection
+

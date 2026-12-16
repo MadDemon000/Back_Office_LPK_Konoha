@@ -10,6 +10,9 @@ use Illuminate\Validation\Rule;
 
 class NilaiController extends Controller
 {
+    // Jumlah periode penilaian per siswa
+    private const MAX_BULAN = 3;
+
     public function index()
     {
         // Mengambil seluruh nilai beserta data siswa
@@ -36,31 +39,28 @@ class NilaiController extends Controller
 
             $jumlahBulan = $nilaiSiswa->count();
 
-            $persentase = round(($jumlahBulan / 6) * 100, 2);
+            $persentase = round(($jumlahBulan / self::MAX_BULAN) * 100, 2);
 
-            $nilaiAkhir = null;
-
-            // Nilai akhir hanya dihitung jika 6 bulan sudah lengkap
-            if ($jumlahBulan === 6) {
-                $nilaiAkhir = round(
-                    $nilaiSiswa->avg('rata_rata'),
-                    2
-                );
-            }
+            // Nilai akhir (rata-rata) langsung dihitung dari bulan yang sudah ada,
+            // tidak perlu menunggu seluruh bulan terisi
+            $nilaiAkhir = $jumlahBulan > 0
+                ? round($nilaiSiswa->avg('rata_rata'), 2)
+                : null;
 
             return [
                 $siswa->siswa_id => [
                     'jumlah_bulan' => $jumlahBulan,
                     'persentase' => $persentase,
                     'nilai_akhir' => $nilaiAkhir,
-                    'bulan_berikutnya' => $jumlahBulan < 6
+                    'lengkap' => $jumlahBulan >= self::MAX_BULAN,
+                    'bulan_berikutnya' => $jumlahBulan < self::MAX_BULAN
                         ? $jumlahBulan + 1
                         : null,
                 ]
             ];
         });
 
-        // Rata-rata kelas hanya menggunakan siswa yang sudah menyelesaikan 6 bulan
+        // Rata-rata kelas dihitung dari rata-rata setiap siswa yang sudah punya nilai
         $nilaiAkhirKelas = $progresSiswa
             ->pluck('nilai_akhir')
             ->filter(fn ($nilai) => $nilai !== null);
@@ -99,7 +99,7 @@ class NilaiController extends Controller
         $data = $request->validate([
             'siswa_id' => 'required|exists:siswas,siswa_id',
 
-            'bulan' => 'required|integer|min:1|max:6',
+            'bulan' => 'required|integer|min:1|max:3',
 
             'nilai_tata_bahasa' => 'required|integer|min:0|max:100',
             'nilai_kanji' => 'required|integer|min:0|max:100',
@@ -143,7 +143,7 @@ class NilaiController extends Controller
             'required',
             'integer',
             'min:1',
-            'max:6',
+            'max:3',
             Rule::unique('nilais', 'bulan')
                 ->where(function ($query) use ($nilai) {
                     return $query->where('siswa_id', $nilai->siswa_id);
