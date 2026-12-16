@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\DashboardController;
@@ -25,7 +24,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
 });
 
-// AKADEMIK
 // AKADEMIK
 Route::middleware(['auth', 'checkrole:Akademik,Kepala Akademik'])->group(function () {
 
@@ -85,6 +83,9 @@ Route::middleware(['auth', 'checkrole:Administrasi'])->group(function () {
 
     // RIWAYAT PEMBAYARAN
     Route::get('/pembayaran/riwayat/{siswa_id}', [PembayaranController::class, 'riwayat'])->name('pembayaran.riwayat');
+
+    // BUKTI PEMBAYARAN
+    Route::get('/pembayaran/bukti', [PembayaranController::class, 'bukti'])->name('pembayaran.bukti');
 
 });
 

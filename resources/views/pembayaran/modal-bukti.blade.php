@@ -1,11 +1,11 @@
-{{-- MODAL LIHAT BUKTI PEMBAYARAN --}}
+
 <div id="modalBukti" tabindex="-1" aria-hidden="true"
     class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-[#142344]/70 p-4 backdrop-blur-sm">
 
     <div class="relative my-auto w-full max-w-3xl">
         <div class="overflow-hidden rounded-2xl bg-white shadow-2xl">
 
-            {{-- HEADER --}}
+            
             <div class="bg-[#142344] px-6 py-5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -32,8 +32,8 @@
                 </div>
             </div>
 
-            {{-- ISI MODAL --}}
-            <div class="flex min-h-350px items-center justify-center bg-gray-50 p-5">
+            
+            <div class="flex min-h-[350px] items-center justify-center bg-gray-50 p-5">
 
                 <img id="gambarBukti" src="" alt="Bukti Pembayaran"
                     class="hidden max-h-[65vh] max-w-full rounded-lg object-contain shadow-sm">
@@ -43,14 +43,15 @@
                 </iframe>
 
                 <div id="buktiKosong" class="hidden text-center">
-                    <p class="text-sm font-medium text-gray-500">
+                    <p id="pesanBukti" class="text-sm font-medium text-gray-500">
                         Format bukti tidak dapat ditampilkan.
                     </p>
+                    <p id="alamatBukti" class="mt-2 break-all text-xs text-gray-400"></p>
                 </div>
 
             </div>
 
-            {{-- FOOTER --}}
+            
             <div class="flex justify-end border-t border-gray-200 px-6 py-4">
                 <button type="button" onclick="tutupBukti()"
                     class="rounded-lg bg-gray-100 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-200">
@@ -62,7 +63,7 @@
     </div>
 </div>
 
-{{-- JAVASCRIPT MODAL BUKTI --}}
+
 <script>
     function lihatBukti(url) {
         const modal = document.getElementById('modalBukti');
@@ -70,7 +71,10 @@
         const pdf = document.getElementById('pdfBukti');
         const kosong = document.getElementById('buktiKosong');
         const namaFile = document.getElementById('namaFileBukti');
+        const pesan = document.getElementById('pesanBukti');
+        const alamatBukti = document.getElementById('alamatBukti');
 
+        gambar.onerror = null;
         gambar.src = '';
         pdf.src = '';
 
@@ -78,47 +82,30 @@
         pdf.classList.add('hidden');
         kosong.classList.add('hidden');
 
-        // MENGAMBIL NAMA FILE
-        const nama = decodeURIComponent(url.split('/').pop().split('?')[0]);
-        namaFile.textContent = nama;
-
-        // MENGECEK EKSTENSI FILE
-        const ekstensi = nama.split('.').pop().toLowerCase();
-
-        if (['jpg', 'jpeg', 'png', 'webp'].includes(ekstensi)) {
-            gambar.src = url;
-            gambar.classList.remove('hidden');
-        } else if (ekstensi === 'pdf') {
-            pdf.src = url;
-            pdf.classList.remove('hidden');
-        } else {
-            kosong.classList.remove('hidden');
-        }
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
-    function lihatBukti(url) {
-        const modal = document.getElementById('modalBukti');
-        const gambar = document.getElementById('gambarBukti');
-        const pdf = document.getElementById('pdfBukti');
-        const kosong = document.getElementById('buktiKosong');
-        const namaFile = document.getElementById('namaFileBukti');
-
-        gambar.src = '';
-        pdf.src = '';
-
-        gambar.classList.add('hidden');
-        pdf.classList.add('hidden');
-        kosong.classList.add('hidden');
-
-        const nama = decodeURIComponent(url.split('/').pop().split('?')[0]);
+        const alamat = new URL(url, window.location.href);
+        const nama = decodeURIComponent((alamat.searchParams.get('path') || alamat.pathname).split('/').pop());
         namaFile.textContent = nama;
 
         const ekstensi = nama.split('.').pop().toLowerCase();
 
         if (['jpg', 'jpeg', 'png', 'webp'].includes(ekstensi)) {
+            // Jika gambar gagal dimuat, tampilkan penyebabnya (kode HTTP) agar mudah dilacak
+            gambar.onerror = function () {
+                gambar.classList.add('hidden');
+                kosong.classList.remove('hidden');
+
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function (r) {
+                        pesan.textContent = 'Gambar gagal dimuat (HTTP ' + r.status + ').';
+                    })
+                    .catch(function () {
+                        pesan.textContent = 'Gambar gagal dimuat (tidak dapat terhubung ke server).';
+                    })
+                    .finally(function () {
+                        alamatBukti.textContent = url;
+                    });
+            };
+
             gambar.src = url;
             gambar.classList.remove('hidden');
         } else if (ekstensi === 'pdf') {

@@ -1,19 +1,19 @@
 @extends('layout')
 
-@section('title', 'Pembayaran')
+@section('title','Pembayaran')
 
 @section('content')
 
-    @php
+    <?php
         $totalPembayaran = $pembayarans->count();
         $sudahDibayar = $pembayarans->where('status', 'lunas')->count();
         $belumDibayar = $pembayarans->where('status', 'belum_bayar')->count();
         $sebagianDibayar = $pembayarans->where('status', 'sebagian')->count();
-    @endphp
+    ?>
 
-    <div class="min-h-full bg-[#F1F4F9] p-5 md:p-7 lg:p-8">
+    <div class="min-h-full">
 
-        {{-- HEADER --}}
+        
         <div class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div>
                 <div class="mb-2 flex items-center gap-2">
@@ -28,12 +28,12 @@
                 </p>
             </div>
 
-            {{-- MODAL TAMBAH TAGIHAN --}}
+            
             @include('pembayaran.modal', ['siswas' => $siswas])
         </div>
 
-        {{-- NOTIFIKASI --}}
-        @if (session('success'))
+        
+        @if(session('success'))
             <div
                 class="mb-5 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
                 <div class="flex-1">
@@ -47,7 +47,7 @@
             </div>
         @endif
 
-        @if (session('error'))
+        @if(session('error'))
             <div class="mb-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                 <div class="flex-1">
                     <p class="font-semibold">Gagal!</p>
@@ -60,22 +60,22 @@
             </div>
         @endif
 
-        @if ($errors->any())
+        @if($errors->any())
             <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                 <p class="mb-2 font-semibold">Periksa kembali data berikut:</p>
 
                 <ul class="ms-5 list-disc space-y-1">
-                    @foreach ($errors->all() as $error)
+                    @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        {{-- STATISTIK --}}
+        
         <div class="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
-            {{-- TOTAL --}}
+            
             <div
                 class="rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <div class="flex items-center justify-between gap-4">
@@ -83,6 +83,7 @@
                         <p class="text-sm font-medium text-gray-500">Total Pembayaran</p>
                         <h2 class="mt-2 text-3xl font-bold text-[#142344]">
                             {{ $totalPembayaran }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Kelompok pembayaran</p>
                     </div>
@@ -96,7 +97,7 @@
                 </div>
             </div>
 
-            {{-- LUNAS --}}
+            
             <div
                 class="rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <div class="flex items-center justify-between gap-4">
@@ -104,6 +105,7 @@
                         <p class="text-sm font-medium text-gray-500">Sudah Lunas</p>
                         <h2 class="mt-2 text-3xl font-bold text-green-700">
                             {{ $sudahDibayar }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Kelompok pembayaran lunas</p>
                     </div>
@@ -117,7 +119,7 @@
                 </div>
             </div>
 
-            {{-- BELUM LUNAS --}}
+            
             <div
                 class="rounded-2xl border border-[#142344]/10 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                 <div class="flex items-center justify-between gap-4">
@@ -125,6 +127,7 @@
                         <p class="text-sm font-medium text-gray-500">Belum Dibayar</p>
                         <h2 class="mt-2 text-3xl font-bold text-[#C82036]">
                             {{ $belumDibayar + $sebagianDibayar }}
+
                         </h2>
                         <p class="mt-1 text-xs text-gray-400">Termasuk pembayaran sebagian</p>
                     </div>
@@ -140,10 +143,10 @@
 
         </div>
 
-        {{-- TABEL PEMBAYARAN --}}
+        
         <div class="overflow-hidden rounded-2xl border border-[#142344]/10 bg-white shadow-sm">
 
-            {{-- HEADER TABEL --}}
+            
             <div class="border-b border-gray-100 p-5">
                 <div class="mb-4">
                     <h2 class="text-lg font-bold text-[#142344]">Daftar Pembayaran</h2>
@@ -152,7 +155,7 @@
                     </p>
                 </div>
 
-                {{-- SEARCH DAN FILTER --}}
+                
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
                     <div class="relative w-full md:max-w-md">
@@ -168,7 +171,7 @@
 
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <select id="filterJenis"
-                            class="w-full rounded-xl border border-[#142344]/15 bg-[#F8FAFC] px-4 py-3 text-sm text-[#142344] outline-none focus:border-[#C82036]">
+                            class="w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
                             <option value="">Semua Jenis</option>
                             <option value="pendaftaran">Pendaftaran</option>
                             <option value="spp">SPP</option>
@@ -178,7 +181,7 @@
                         </select>
 
                         <select id="filterStatus"
-                            class="w-full rounded-xl border border-[#142344]/15 bg-[#F8FAFC] px-4 py-3 text-sm text-[#142344] outline-none focus:border-[#C82036]">
+                            class="w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
                             <option value="">Semua Status</option>
                             <option value="lunas">Lunas</option>
                             <option value="sebagian">Sebagian</option>
@@ -188,7 +191,7 @@
                 </div>
             </div>
 
-            {{-- ISI TABEL --}}
+            
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-[#142344] text-xs uppercase tracking-wider text-white">
@@ -211,7 +214,7 @@
 
                     <tbody id="tabelPembayaran" class="divide-y divide-gray-100">
 
-                        @forelse ($pembayarans as $index => $pembayaran)
+                        @forelse($pembayarans as $index => $pembayaran)
                             <tr class="transition duration-150 hover:bg-[#F5A8B7]/10"
                                 data-jenis="{{ strtolower($pembayaran->jenis_pembayaran ?? '') }}"
                                 data-status="{{ $pembayaran->status }}">
@@ -221,56 +224,66 @@
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">
                                     <div class="max-w-xs whitespace-normal">
                                         {{ $pembayaran->daftar_pembayaran_id }}
+
                                     </div>
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-600">
                                     {{ $pembayaran->siswa_id }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">
                                     {{ $pembayaran->siswa->nama ?? '-' }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-600">
                                     {{ $pembayaran->siswa->tingkat ?? '-' }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-600">
                                     {{ ucfirst(str_replace('_', ' ', $pembayaran->jenis_pembayaran)) }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-600">
                                     {{ $pembayaran->periode ?? '-' }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">
                                     Rp{{ number_format($pembayaran->jumlah_tagihan, 0, ',', '.') }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-gray-500">
                                     {{ $pembayaran->tanggal_jatuh_tempo
                                         ? \Carbon\Carbon::parse($pembayaran->tanggal_jatuh_tempo)->format('d/m/Y')
                                         : '-' }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-green-700">
                                     Rp{{ number_format($pembayaran->jumlah_bayar, 0, ',', '.') }}
+
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#C82036]">
                                     Rp{{ number_format($pembayaran->sisa_tagihan, 0, ',', '.') }}
+
                                 </td>
 
-                                {{-- STATUS --}}
+                                
                                 <td class="whitespace-nowrap px-5 py-4">
-                                    @if ($pembayaran->status == 'lunas')
+                                    @if($pembayaran->status == 'lunas')
                                         <span
                                             class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-green-600"></span>
                                             Lunas
                                         </span>
-                                    @elseif ($pembayaran->status == 'sebagian')
+                                    @elseif($pembayaran->status == 'sebagian')
                                         <span
                                             class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                                             <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
@@ -285,7 +298,7 @@
                                     @endif
                                 </td>
 
-                                {{-- AKSI --}}
+                                
                                 <td class="whitespace-nowrap px-5 py-4 text-center">
                                     <div class="flex flex-col items-center gap-2">
 
@@ -294,15 +307,15 @@
                                             Riwayat
                                         </a>
 
-                                        @php
+                                        <?php
                                             $tagihanBelumLunas = $pembayaran->pembayaran_items->filter(function (
                                                 $item,
                                             ) {
                                                 return $item->jumlah_bayar < $item->jumlah_tagihan;
                                             });
-                                        @endphp
+                                        ?>
 
-                                        @forelse ($tagihanBelumLunas as $item)
+                                        @forelse($tagihanBelumLunas as $item)
                                             <button type="button"
                                                 class="btnBayar rounded-lg bg-[#142344] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#C82036]"
                                                 data-id="{{ $item->pembayaran_id }}"
@@ -313,10 +326,11 @@
                                                 data-terbayar="{{ $item->jumlah_bayar }}"
                                                 data-sisa="{{ $item->jumlah_tagihan - $item->jumlah_bayar }}">
                                                 Bayar {{ $item->periode ?? ucfirst($item->jenis_pembayaran) }}
+
                                             </button>
                                         @empty
                                             <span class="text-xs font-medium text-gray-400">Selesai</span>
-                                        @endforelse
+                                        @endif
 
                                     </div>
                                 </td>
@@ -327,13 +341,13 @@
                                     Belum ada data pembayaran.
                                 </td>
                             </tr>
-                        @endforelse
+                        @endif
 
                     </tbody>
                 </table>
             </div>
 
-            {{-- FOOTER --}}
+            
             <div class="border-t border-gray-100 bg-[#FAFBFD] px-5 py-4">
                 <p class="text-xs text-gray-500">
                     Menampilkan
@@ -343,7 +357,7 @@
             </div>
         </div>
 
-        {{-- INFORMASI --}}
+        
         <div class="mt-6 flex items-start gap-3 rounded-xl border border-[#142344]/10 bg-white p-4 shadow-sm">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF0FA]">
                 <svg class="h-5 w-5 text-[#C82036]" fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -365,14 +379,14 @@
 
     </div>
 
-    {{-- MODAL CATAT PEMBAYARAN --}}
+    
     <div id="modalBayar" tabindex="-1"
         class="fixed inset-0 z-60 hidden items-center justify-center overflow-y-auto bg-[#142344]/70 p-4 backdrop-blur-sm">
 
         <div class="relative my-auto w-full max-w-lg">
             <div class="overflow-hidden rounded-2xl bg-white shadow-2xl">
 
-                {{-- HEADER MODAL --}}
+                
                 <div class="bg-[#142344] px-6 py-5">
                     <div class="flex items-center justify-between">
                         <div>
@@ -399,17 +413,17 @@
                     </div>
                 </div>
 
-                {{-- FORM PEMBAYARAN --}}
+                
                 <form action="{{ route('detail-pembayaran.store') }}" method="POST" enctype="multipart/form-data"
                     class="p-6">
 
-                    @csrf
+                    {!! csrf_field() !!}
 
                     <div class="max-h-[65vh] space-y-5 overflow-y-auto pr-2">
 
                         <input type="hidden" name="pembayaran_id" id="bayarPembayaranId">
 
-                        {{-- INFORMASI SISWA --}}
+                        
                         <div class="rounded-xl border border-[#142344]/10 bg-[#F8FAFC] p-4">
                             <div class="mb-3">
                                 <p class="text-xs font-medium text-gray-500">Nama Siswa</p>
@@ -427,7 +441,7 @@
                             </div>
                         </div>
 
-                        {{-- RINGKASAN TAGIHAN --}}
+                        
                         <div class="grid grid-cols-2 gap-3">
                             <div class="rounded-xl border border-gray-200 p-3">
                                 <p class="text-xs text-gray-500">Total Tagihan</p>
@@ -440,7 +454,7 @@
                             </div>
                         </div>
 
-                        {{-- SISA TAGIHAN --}}
+                        
                         <div class="rounded-xl border border-[#C82036]/20 bg-[#C82036]/5 p-4">
                             <p class="text-sm font-semibold text-[#142344]">Sisa Tagihan</p>
                             <p id="bayarSisaTagihan" class="mt-1 text-2xl font-extrabold text-[#C82036]">
@@ -448,7 +462,7 @@
                             </p>
                         </div>
 
-                        {{-- JUMLAH BAYAR --}}
+                        
                         <div>
                             <label for="bayarJumlah" class="mb-2 block text-sm font-semibold text-[#142344]">
                                 Jumlah Pembayaran
@@ -467,7 +481,7 @@
                             @enderror
                         </div>
 
-                        {{-- TANGGAL BAYAR --}}
+                        
                         <div>
                             <label for="tanggal_bayar" class="mb-2 block text-sm font-semibold text-[#142344]">
                                 Tanggal Pembayaran
@@ -482,7 +496,7 @@
                             @enderror
                         </div>
 
-                        {{-- METODE PEMBAYARAN --}}
+                        
                         <div>
                             <label for="metode_pembayaran" class="mb-2 block text-sm font-semibold text-[#142344]">
                                 Metode Pembayaran
@@ -501,7 +515,7 @@
                             @enderror
                         </div>
 
-                        {{-- BUKTI PEMBAYARAN --}}
+                        
                         <div>
                             <label for="bukti_pembayaran" class="mb-2 block text-sm font-semibold text-[#142344]">
                                 Bukti Pembayaran
@@ -520,7 +534,7 @@
                             @enderror
                         </div>
 
-                        {{-- CATATAN --}}
+                        
                         <div>
                             <label for="catatanBayar" class="mb-2 block text-sm font-semibold text-[#142344]">
                                 Catatan
@@ -536,7 +550,7 @@
 
                     </div>
 
-                    {{-- TOMBOL MODAL --}}
+                    
                     <div class="mt-7 flex justify-end gap-3 border-t border-slate-200 pt-5">
                         <button type="button" id="batalModal"
                             class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">
@@ -555,7 +569,7 @@
         </div>
     </div>
 
-    {{-- JAVASCRIPT --}}
+    
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 
@@ -689,3 +703,4 @@
     </script>
 
 @endsection
+

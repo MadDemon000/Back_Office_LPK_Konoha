@@ -1,138 +1,127 @@
 @extends('layout')
+
 @section('title', 'Guru')
+
 @section('content')
 
     @php
-        // Data dari controller ($gurus). Jika belum ada, pakai contoh agar tampilan bisa dilihat dulu.
-        $gurus = $gurus ?? collect([
-            ['guru_id' => 'GRU2026001', 'employee_id' => 'KRY005', 'nama' => 'Tanaka Hiroshi', 'email' => 'tanaka@email.com', 'no_hp' => '081234567890', 'alamat' => 'Jakarta Utara', 'kelas_keahlian' => 'N3', 'jenis_kelamin' => 'Laki-laki', 'tanggal_masuk' => '2024-04-01', 'status' => 'aktif', 'catatan' => null],
-            ['guru_id' => 'GRU2026002', 'employee_id' => null, 'nama' => 'Sari Wulandari', 'email' => 'sari@email.com', 'no_hp' => '081298765432', 'alamat' => 'Bekasi', 'kelas_keahlian' => 'N5', 'jenis_kelamin' => 'Perempuan', 'tanggal_masuk' => '2025-01-15', 'status' => 'aktif', 'catatan' => null],
-            ['guru_id' => 'GRU2026003', 'employee_id' => null, 'nama' => 'Budi Hartono', 'email' => null, 'no_hp' => '085711112222', 'alamat' => null, 'kelas_keahlian' => 'Kaiwa', 'jenis_kelamin' => 'Laki-laki', 'tanggal_masuk' => null, 'status' => 'cuti', 'catatan' => 'Cuti sampai bulan depan'],
-        ])->map(fn($row) => (object) $row);
+        $totalGuru = $gurus->count();
+        $guruAktif = $gurus->where('status', 'aktif')->count();
+        $guruCuti = $gurus->where('status', 'cuti')->count();
+        $guruNonaktif = $gurus->where('status', 'nonaktif')->count();
 
-        $statusStyle = [
-            'aktif' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-            'cuti' => 'bg-amber-50 text-amber-700 ring-amber-600/20',
-            'nonaktif' => 'bg-red-50 text-[#c6353b] ring-red-600/20',
+        // [label, warna badge, warna titik]
+        $statusBadge = [
+            'aktif' => ['Aktif', 'bg-green-50 text-green-700', 'bg-green-600'],
+            'cuti' => ['Cuti', 'bg-yellow-50 text-yellow-700', 'bg-yellow-500'],
+            'nonaktif' => ['Nonaktif', 'bg-red-50 text-red-700', 'bg-red-600'],
         ];
-        $kelasStyle = [
-            'N5' => 'bg-[#f5a8b7]/25 text-[#a91b30]',
-            'N4' => 'bg-[#142344]/10 text-[#142344]',
-            'N3' => 'bg-[#344b9b]/15 text-[#344b9b]',
-        ];
+
+        $kontrol = 'w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10';
     @endphp
 
-    {{-- ============ HEADER HALAMAN ============ --}}
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-        <div>
-            <nav class="flex text-xs text-slate-500 mb-1" aria-label="Breadcrumb">
-                <a href="{{ route('dashboard') }}" class="hover:text-[#c6353b]">Dashboard</a>
-                <span class="mx-2">/</span>
-                <span class="text-slate-700 font-medium">Guru</span>
-            </nav>
-            <h1 class="text-2xl font-extrabold tracking-tight text-[#142344]">Data guru</h1>
-            <p class="text-sm text-slate-500 mt-0.5">Kelola data pengajar LPK Konoha: tambah, ubah, dan hapus.</p>
-        </div>
-
+    {{-- ===== HEADER ===== --}}
+    <x-ui.page-header title="Manajemen Guru" subtitle="Kelola data pengajar LPK Konoha: tambah, ubah, dan hapus.">
         <button type="button" data-modal-target="modal-create-guru" data-modal-toggle="modal-create-guru"
-            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white rounded-lg bg-gradient-to-r from-[#c6353b] to-[#d94e67] shadow-md shadow-[#c6353b]/30 hover:brightness-110 focus:ring-4 focus:ring-[#c6353b]/30">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            class="inline-flex items-center gap-2 rounded-lg bg-[#C82036] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:bg-[#a7192c]">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-            Tambah guru
+            Tambah Guru
         </button>
+    </x-ui.page-header>
+
+    {{-- ===== NOTIFIKASI ===== --}}
+    <x-ui.alert />
+
+    {{-- ===== KARTU STATISTIK ===== --}}
+    <div class="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <x-ui.stat label="Total Guru" :value="$totalGuru" hint="Data pengajar terdaftar" tone="navy"
+            icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+
+        <x-ui.stat label="Guru Aktif" :value="$guruAktif" hint="Sedang mengajar" tone="green"
+            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+        <x-ui.stat label="Guru Cuti" :value="$guruCuti" hint="Sementara tidak mengajar" tone="amber"
+            icon="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+        <x-ui.stat label="Guru Nonaktif" :value="$guruNonaktif" hint="Tidak lagi mengajar" tone="red"
+            icon="M12 3a9 9 0 100 18 9 9 0 000-18zm0 5v4m0 4h.01" />
     </div>
 
-    {{-- ============ NOTIFIKASI ============ --}}
-    @if (session('success'))
-        <div id="alert-success"
-            class="flex items-center p-4 mb-5 text-sm text-emerald-800 border border-emerald-200 rounded-lg bg-emerald-50"
-            role="alert">
-            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                    d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z" />
-            </svg>
-            <span class="ms-3 font-medium">{{ session('success') }}</span>
-            <button type="button" data-dismiss-target="#alert-success" aria-label="Tutup"
-                class="ms-auto -mx-1.5 -my-1.5 p-1.5 rounded-lg hover:bg-emerald-100">
-                <svg class="w-3 h-3" fill="none" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                </svg>
-            </button>
-        </div>
-    @endif
+    {{-- ===== TABEL GURU ===== --}}
+    <div class="overflow-hidden rounded-2xl border border-[#142344]/10 bg-white shadow-sm">
 
-    @if ($errors->any())
-        <div class="p-4 mb-5 text-sm text-red-800 border border-red-200 rounded-lg bg-red-50" role="alert">
-            <p class="font-semibold mb-1">Data belum bisa disimpan:</p>
-            <ul class="list-disc ms-5 space-y-0.5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- ============ KARTU STATISTIK ============ --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        @foreach ([['Total guru', $gurus->count(), 'bg-[#142344]', 'text-[#142344]'], ['Aktif', $gurus->where('status', 'aktif')->count(), 'bg-emerald-500', 'text-emerald-600'], ['Cuti', $gurus->where('status', 'cuti')->count(), 'bg-amber-500', 'text-amber-600'], ['Nonaktif', $gurus->where('status', 'nonaktif')->count(), 'bg-[#c6353b]', 'text-[#c6353b]']] as [$title, $count, $bar, $text])
-            <div class="relative overflow-hidden bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                <span class="absolute left-0 top-0 h-full w-1 {{ $bar }}"></span>
-                <p class="text-xs font-medium text-slate-500">{{ $title }}</p>
-                <p class="mt-1 text-3xl font-extrabold {{ $text }}">{{ $count }}</p>
+        <div class="border-b border-gray-100 p-5">
+            <div class="mb-4">
+                <h2 class="text-lg font-bold text-[#142344]">Daftar Guru</h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    Cari guru berdasarkan nama, ID, atau email, lalu saring menurut kelas keahlian dan status.
+                </p>
             </div>
-        @endforeach
-    </div>
 
-    {{-- ============ TABEL GURU ============ --}}
-    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
-        {{-- Toolbar: cari & filter --}}
-        <div class="flex flex-col gap-3 p-4 border-b border-slate-200 lg:flex-row lg:items-center lg:justify-between">
-            <div class="relative w-full lg:max-w-sm">
-                <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none text-slate-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 20 20">
-                        <path stroke-linecap="round" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" />
+                <div class="relative w-full md:max-w-md">
+                    <svg class="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m16 16 4 4" />
                     </svg>
-                </div>
-                <input type="search" id="search-guru" placeholder="Cari nama, ID, atau email"
-                    class="block w-full ps-10 p-2.5 text-sm text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-[#142344] focus:ring-2 focus:ring-[#f5a8b7]/40">
-            </div>
 
-            <div class="flex gap-3">
-                <select id="filter-kelas"
-                    class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg p-2.5 pe-10 focus:outline-none focus:border-[#142344] focus:ring-2 focus:ring-[#f5a8b7]/40">
-                    <option value="">Semua kelas</option>
-                    <option value="N5">N5</option>
-                    <option value="N4">N4</option>
-                    <option value="N3">N3</option>
-                    </select>
-                <select id="filter-status"
-                    class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg p-2.5 pe-10 focus:outline-none focus:border-[#142344] focus:ring-2 focus:ring-[#f5a8b7]/40">
-                    <option value="">Semua status</option>
-                    <option value="aktif">Aktif</option>
-                    <option value="cuti">Cuti</option>
-                    <option value="nonaktif">Nonaktif</option>
-                </select>
+                    <input type="text" id="search-guru" placeholder="Cari nama, ID, atau email"
+                        class="w-full rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#142344] outline-none transition placeholder:text-gray-400 focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10">
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <div class="relative">
+                        <select id="filter-kelas" class="{{ $kontrol }}">
+                            <option value="">Semua Kelas Keahlian</option>
+                            @foreach($gurus->pluck('kelas_keahlian')->filter()->unique()->sort() as $keahlian)
+                                <option value="{{ strtolower($keahlian) }}">{{ $keahlian }}</option>
+                            @endforeach
+                        </select>
+                        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </div>
+
+                    <div class="relative">
+                        <select id="filter-status" class="{{ $kontrol }}">
+                            <option value="">Semua Status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="cuti">Cuti</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
 
-        {{-- Tabel --}}
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left text-slate-600">
-                <thead class="text-xs font-semibold text-[#142344] bg-slate-50 border-b border-slate-200">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-[#142344] text-xs uppercase tracking-wider text-white">
                     <tr>
-                        <th scope="col" class="px-5 py-3">ID</th>
-                        <th scope="col" class="px-5 py-3">Guru</th>
-                        <th scope="col" class="px-5 py-3">Kelas keahlian</th>
-                        <th scope="col" class="px-5 py-3">No. HP</th>
-                        <th scope="col" class="px-5 py-3">Tanggal masuk</th>
-                        <th scope="col" class="px-5 py-3">Status</th>
-                        <th scope="col" class="px-5 py-3 text-center">Aksi</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">No</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">ID Guru</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Nama Guru</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Email</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">No. HP</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Kelas Keahlian</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Tanggal Masuk</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Status</th>
+                        <th class="whitespace-nowrap px-5 py-4 text-center font-semibold">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach ($gurus as $g)
+
+                <tbody id="tabel-guru" class="divide-y divide-gray-100">
+
+                    @foreach($gurus as $g)
                         @php
                             $payload = [
                                 'guru_id' => $g->guru_id,
@@ -147,188 +136,151 @@
                                 'status' => $g->status,
                                 'catatan' => $g->catatan,
                             ];
+
+                            $badge = $statusBadge[$g->status] ?? [ucfirst($g->status), 'bg-slate-100 text-slate-700', 'bg-slate-500'];
                         @endphp
-                        <tr class="guru-row hover:bg-slate-50 transition-colors"
-                            data-search="{{ strtolower($g->guru_id . ' ' . $g->nama . ' ' . $g->email) }}"
-                            data-kelas="{{ $g->kelas_keahlian }}" data-status="{{ $g->status }}">
-                            <td class="px-5 py-3.5 font-semibold text-slate-800 whitespace-nowrap">{{ $g->guru_id }}</td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-9 h-9 shrink-0 rounded-full bg-[#142344] text-white grid place-items-center text-sm font-bold">
-                                        {{ strtoupper(mb_substr($g->nama, 0, 1)) }}
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-[#142344] truncate">{{ $g->nama }}</p>
-                                        <p class="text-xs text-slate-500 truncate">{{ $g->email ?: 'Email belum diisi' }}</p>
-                                    </div>
-                                </div>
+
+                        <tr class="guru-row transition duration-150 hover:bg-[#F5A8B7]/10"
+                            data-kelas="{{ strtolower($g->kelas_keahlian ?? '') }}" data-status="{{ $g->status }}">
+
+                            <td class="px-5 py-4 text-gray-500">{{ $loop->iteration }}</td>
+
+                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">{{ $g->guru_id }}</td>
+
+                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">{{ $g->nama }}</td>
+
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">{{ $g->email ?: '-' }}</td>
+
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $g->no_hp ?: '-' }}</td>
+
+                            <td class="px-5 py-4">
+                                <span class="inline-flex whitespace-nowrap rounded-md bg-[#EAF0FA] px-3 py-1 text-xs font-semibold text-[#142344]">
+                                    {{ $g->kelas_keahlian }}
+                                </span>
                             </td>
-                            <td class="px-5 py-3.5">
-                                <span
-                                    class="px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap {{ $kelasStyle[$g->kelas_keahlian] ?? 'bg-slate-100 text-slate-700' }}">{{ $g->kelas_keahlian }}</span>
+
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">
+                                {{ $g->tanggal_masuk ? \Carbon\Carbon::parse($g->tanggal_masuk)->format('d/m/Y') : '-' }}
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap">{{ $g->no_hp ?: '-' }}</td>
-                            <td class="px-5 py-3.5 whitespace-nowrap">
-                                {{ $g->tanggal_masuk ? \Carbon\Carbon::parse($g->tanggal_masuk)->format('d M Y') : '-' }}
+
+                            <td class="px-5 py-4">
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold {{ $badge[1] }}">
+                                    <span class="h-1.5 w-1.5 rounded-full {{ $badge[2] }}"></span>
+                                    {{ $badge[0] }}
+                                </span>
                             </td>
-                            <td class="px-5 py-3.5">
-                                <span
-                                    class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ring-inset {{ $statusStyle[$g->status] ?? 'bg-slate-50 text-slate-700 ring-slate-300' }}">{{ ucfirst($g->status) }}</span>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    {{-- Edit --}}
-                                    <button type="button" data-modal-target="modal-edit-guru"
-                                        data-modal-toggle="modal-edit-guru" data-guru="{{ json_encode($payload) }}"
-                                        class="btn-edit-guru p-2 rounded-lg text-[#142344] bg-slate-100 hover:bg-[#142344] hover:text-white transition-colors"
-                                        title="Edit {{ $g->nama }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-                                        </svg>
-                                        <span class="sr-only">Edit</span>
+
+                            <td class="whitespace-nowrap px-5 py-4 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <button type="button" data-modal-target="modal-edit-guru" data-modal-toggle="modal-edit-guru"
+                                        data-guru="{{ json_encode($payload) }}" title="Edit {{ $g->nama }}"
+                                        class="btn-edit-guru rounded-lg bg-[#142344] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#C82036]">
+                                        Edit
                                     </button>
-                                    {{-- Hapus --}}
+
                                     <button type="button" data-modal-target="modal-delete-guru"
                                         data-modal-toggle="modal-delete-guru" data-id="{{ $g->guru_id }}"
-                                        data-nama="{{ $g->nama }}"
-                                        class="btn-delete-guru p-2 rounded-lg text-[#c6353b] bg-red-50 hover:bg-[#c6353b] hover:text-white transition-colors"
-                                        title="Hapus {{ $g->nama }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                        </svg>
-                                        <span class="sr-only">Hapus</span>
+                                        data-nama="{{ $g->nama }}" title="Hapus {{ $g->nama }}"
+                                        class="btn-delete-guru rounded-lg bg-[#FCEDEF] px-3 py-2 text-xs font-semibold text-[#C82036] transition hover:bg-[#C82036] hover:text-white">
+                                        Hapus
                                     </button>
                                 </div>
                             </td>
                         </tr>
                     @endforeach
+
+                    <tr id="guru-empty" class="{{ $gurus->isEmpty() ? '' : 'hidden' }}">
+                        <td colspan="9" class="px-5 py-10 text-center text-sm text-gray-500">
+                            {{ $gurus->isEmpty() ? 'Belum ada data guru.' : 'Tidak ada guru yang cocok dengan pencarian atau filter.' }}
+                        </td>
+                    </tr>
+
                 </tbody>
             </table>
-
-            {{-- Kondisi kosong --}}
-            <div id="guru-empty" class="{{ $gurus->isEmpty() ? '' : 'hidden' }} py-14 text-center">
-                <div class="mx-auto mb-3 w-12 h-12 rounded-full bg-[#f5a8b7]/25 grid place-items-center text-2xl">🌸</div>
-                <p class="font-semibold text-[#142344]">Belum ada data guru</p>
-                <p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau filter, atau tambahkan guru baru.</p>
-            </div>
         </div>
 
-        {{-- Footer tabel --}}
-        <div class="flex flex-col gap-2 p-4 border-t border-slate-200 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-slate-500">
-                Menampilkan <span id="guru-count" class="font-semibold text-slate-800">{{ $gurus->count() }}</span>
-                dari <span class="font-semibold text-slate-800">{{ $gurus->count() }}</span> guru
+        <div class="border-t border-gray-100 bg-[#FAFBFD] px-5 py-4">
+            <p class="text-xs text-gray-500">
+                Menampilkan <span id="jumlah-tampil">{{ $totalGuru }}</span> dari {{ $totalGuru }} data guru.
             </p>
         </div>
     </div>
 
-    {{-- ============ KOMPONEN MODAL ============ --}}
+    {{-- ===== INFORMASI ===== --}}
+    <x-ui.info title="Informasi Guru">
+        ID guru dibuat otomatis saat data disimpan. Guru yang terdaftar dapat dipilih sebagai wali kelas atau
+        pengajar sesi pada menu Kelas &amp; Jadwal. Data yang dihapus tidak dapat dikembalikan.
+    </x-ui.info>
+
+    {{-- ===== MODAL ===== --}}
     <x-guru.create />
     <x-guru.edit />
 
-    {{-- Modal konfirmasi hapus --}}
-    <div id="modal-delete-guru" tabindex="-1" aria-hidden="true"
-        class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-[60] justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
-        <div class="relative p-4 w-full max-w-md max-h-full">
-            <div class="relative bg-white rounded-xl shadow-xl p-6 text-center">
-                <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-red-50 grid place-items-center text-[#c6353b]">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
-                    </svg>
-                </div>
-                <h3 class="text-lg font-extrabold text-[#142344]">Hapus guru ini?</h3>
-                <p class="mt-2 text-sm text-slate-500">
-                    Data <span id="delete-guru-nama" class="font-semibold text-slate-800">-</span> akan dihapus
-                    permanen dan tidak bisa dikembalikan.
-                </p>
-
-                <form id="form-delete-guru" action="#" method="POST" class="mt-6 flex justify-center gap-3">
-                    @csrf
-                    @method('DELETE')
-                    <button type="button" data-modal-hide="modal-delete-guru"
-                        class="px-5 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 focus:ring-2 focus:ring-slate-200">
-                        Batal
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 text-sm font-semibold text-white bg-[#c6353b] rounded-lg hover:bg-[#a91b30] focus:ring-4 focus:ring-[#c6353b]/30">
-                        Ya, hapus
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-ui.confirm id="modal-delete-guru" form-id="form-delete-guru" title="Hapus guru ini?">
+        Data <span id="delete-guru-nama" class="font-semibold text-[#142344]">-</span> akan dihapus permanen dan
+        tidak bisa dikembalikan.
+    </x-ui.confirm>
 
 @endsection
 
 @push('script')
-    <style>
-        /* Backdrop modal Flowbite harus di atas navbar (z-50) & sidebar (z-40) */
-        body>div[modal-backdrop] {
-            z-index: 55 !important;
-        }
-    </style>
-
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', function () {
             const baseUrl = @json(url('guru'));
 
-            // ---------- Cari & filter ----------
-            const rows = document.querySelectorAll('.guru-row');
+            // ---------- Pencarian & filter ----------
+            const rows = document.querySelectorAll('#tabel-guru tr.guru-row');
             const search = document.getElementById('search-guru');
-            const fKelas = document.getElementById('filter-kelas');
-            const fStatus = document.getElementById('filter-status');
-            const empty = document.getElementById('guru-empty');
-            const count = document.getElementById('guru-count');
+            const filterKelas = document.getElementById('filter-kelas');
+            const filterStatus = document.getElementById('filter-status');
+            const kosong = document.getElementById('guru-empty');
+            const jumlah = document.getElementById('jumlah-tampil');
 
-            function applyFilter() {
-                const q = search.value.trim().toLowerCase();
-                let visible = 0;
+            function terapkanFilter() {
+                const keyword = search.value.toLowerCase().trim();
+                let tampil = 0;
 
-                rows.forEach(row => {
-                    const show =
-                        row.dataset.search.includes(q) &&
-                        (!fKelas.value || row.dataset.kelas === fKelas.value) &&
-                        (!fStatus.value || row.dataset.status === fStatus.value);
+                rows.forEach(function (row) {
+                    const cocok =
+                        row.textContent.toLowerCase().includes(keyword) &&
+                        (!filterKelas.value || row.dataset.kelas === filterKelas.value) &&
+                        (!filterStatus.value || row.dataset.status === filterStatus.value);
 
-                    row.classList.toggle('hidden', !show);
-                    if (show) visible++;
+                    row.classList.toggle('hidden', !cocok);
+                    if (cocok) tampil++;
                 });
 
-                count.textContent = visible;
-                empty.classList.toggle('hidden', visible > 0);
+                jumlah.textContent = tampil;
+                kosong.classList.toggle('hidden', tampil > 0 || rows.length === 0);
             }
 
-            [search, fKelas, fStatus].forEach(el => el.addEventListener('input', applyFilter));
+            search.addEventListener('input', terapkanFilter);
+            filterKelas.addEventListener('change', terapkanFilter);
+            filterStatus.addEventListener('change', terapkanFilter);
 
             // ---------- Isi form edit ----------
-            const editForm = document.getElementById('form-edit-guru');
+            const formEdit = document.getElementById('form-edit-guru');
 
-            document.querySelectorAll('.btn-edit-guru').forEach(btn => {
-                btn.addEventListener('click', () => {
+            document.querySelectorAll('.btn-edit-guru').forEach(function (btn) {
+                btn.addEventListener('click', function () {
                     const data = JSON.parse(btn.dataset.guru);
 
-                    editForm.action = `${baseUrl}/${data.guru_id}`;
+                    formEdit.action = baseUrl + '/' + data.guru_id;
                     document.getElementById('edit-guru-id').textContent = data.guru_id;
 
-                    Object.entries(data).forEach(([name, value]) => {
-                        const field = editForm.querySelector(`[name="${name}"]`);
-                        if (field) field.value = value ?? '';
+                    Object.entries(data).forEach(function ([nama, nilai]) {
+                        const field = formEdit.querySelector('[name="' + nama + '"]');
+                        if (field) field.value = nilai ?? '';
                     });
                 });
             });
 
             // ---------- Konfirmasi hapus ----------
-            const deleteForm = document.getElementById('form-delete-guru');
+            const formHapus = document.getElementById('form-delete-guru');
 
-            document.querySelectorAll('.btn-delete-guru').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    deleteForm.action = `${baseUrl}/${btn.dataset.id}`;
+            document.querySelectorAll('.btn-delete-guru').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    formHapus.action = baseUrl + '/' + btn.dataset.id;
                     document.getElementById('delete-guru-nama').textContent = btn.dataset.nama;
                 });
             });

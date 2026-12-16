@@ -279,4 +279,21 @@ class PembayaranController extends Controller
 
         return view('pembayaran.riwayat', compact('siswa', 'pembayarans'));
     }
+
+    // Menampilkan file bukti pembayaran (tidak bergantung pada symlink public/storage)
+    public function bukti(Request $request)
+    {
+        $path = (string) $request->query('path');
+
+        abort_if(
+            ! str_starts_with($path, 'bukti-pembayaran/') || str_contains($path, '..'),
+            404
+        );
+
+        $lokasi = storage_path('app/public/' . $path);
+
+        abort_unless(is_file($lokasi), 404);
+
+        return response()->file($lokasi);
+    }
 }

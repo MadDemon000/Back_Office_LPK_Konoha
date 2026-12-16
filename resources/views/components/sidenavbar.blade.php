@@ -1,4 +1,4 @@
-@php
+<?php
     // Semua role dapat melihat seluruh menu sidebar
     $aksesAkademik = true;
     $aksesAdmin = true;
@@ -6,7 +6,7 @@
 
     $activeClass = 'bg-gradient-to-r from-[#c6353b] to-[#d94e67] text-white shadow-md shadow-[#c6353b]/30';
     $defaultClass = 'text-slate-200 hover:text-white hover:bg-[#1e325c]';
-@endphp
+?>
 
 <div>
     <!-- ================= NAVBAR ================= -->
@@ -53,7 +53,7 @@
 
 
                 <!-- Profil User -->
-                @php
+                <?php
                     $role = strtolower(trim(Auth::user()->role ?? ''));
 
                     $fotoProfil = match ($role) {
@@ -63,7 +63,7 @@
                         'guru' => 'assets/img/guru.jpg',
                         default => null,
                     };
-                @endphp
+                ?>
 
                 <div class="flex items-center gap-3">
                     <div class="flex items-center ms-2">
@@ -74,10 +74,12 @@
                             <div class="hidden md:block text-right">
                                 <p class="text-sm font-semibold text-[#142344]">
                                     {{ Auth::user()->name }}
+
                                 </p>
 
                                 <p class="text-xs text-slate-500">
                                     {{ Auth::user()->role }}
+
                                 </p>
                             </div>
 
@@ -94,14 +96,17 @@
                             <div class="px-4 py-3">
                                 <p class="text-sm font-medium text-slate-900">
                                     {{ Auth::user()->name }}
+
                                 </p>
 
                                 <p class="text-xs text-slate-500 truncate">
                                     {{ Auth::user()->email }}
+
                                 </p>
 
                                 <p class="text-xs text-slate-500 mt-1">
                                     {{ Auth::user()->role }}
+
                                 </p>
                             </div>
 
@@ -152,7 +157,7 @@
 
 
                 <!-- SISWA: AKADEMIK & DIREKTUR -->
-                @if ($aksesAkademik)
+                @if($aksesAkademik)
                     <li class="relative flex items-center">
                         <span
                             class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('siswa.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
@@ -174,12 +179,12 @@
                     <!-- GURU -->
                     <li class="relative flex items-center">
                         <span
-                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('guru') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
+                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('guru.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
 
                         <a href="{{ route('guru.index') }}"
-                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('guru') ? $activeClass : $defaultClass }}">
+                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('guru.*') ? $activeClass : $defaultClass }}">
 
-                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('guru') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
+                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('guru.*') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
                                 fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -212,12 +217,12 @@
                     <!-- SERTIFIKASI -->
                     <li class="relative flex items-center">
                         <span
-                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('sertifikasi*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
+                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('sertifikasi', 'sertifikasi.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
 
                         <a href="{{ route('sertifikasi') }}"
-                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('sertifikasi*') ? $activeClass : $defaultClass }}">
+                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('sertifikasi', 'sertifikasi.*') ? $activeClass : $defaultClass }}">
 
-                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('sertifikasi*') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
+                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('sertifikasi', 'sertifikasi.*') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
                                 fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
@@ -230,7 +235,7 @@
 
 
                 <!-- NILAI & ABSENSI: GURU & DIREKTUR -->
-                @if ($aksesGuru || $aksesAkademik)
+                @if($aksesGuru || $aksesAkademik)
                     <li class="relative flex items-center">
                         <span
                             class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('nilai.*', 'absensi.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
@@ -251,15 +256,15 @@
 
 
                 <!-- PEMBAYARAN: ADMIN & DIREKTUR -->
-                @if ($aksesAdmin)
+                @if($aksesAdmin)
                     <li class="relative flex items-center">
                         <span
-                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('pembayaran.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
+                            class="absolute -left-3 h-7 w-1 rounded-r-full bg-[#e11d48] transition-all duration-200 {{ request()->routeIs('pembayaran.*', 'detail-pembayaran.*') ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50' }}"></span>
 
                         <a href="{{ route('pembayaran.index') }}"
-                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('pembayaran.*') ? $activeClass : $defaultClass }}">
+                            class="flex-1 flex items-center px-3.5 py-2.5 rounded-full font-semibold group transition-all {{ request()->routeIs('pembayaran.*', 'detail-pembayaran.*') ? $activeClass : $defaultClass }}">
 
-                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('pembayaran.*') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
+                            <svg class="w-5 h-5 transition-colors {{ request()->routeIs('pembayaran.*', 'detail-pembayaran.*') ? 'text-white' : 'text-slate-300 group-hover:text-white' }}"
                                 fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
