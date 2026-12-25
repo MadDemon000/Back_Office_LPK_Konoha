@@ -19,7 +19,7 @@ class CheckRole
         }
 
         // Normalisasi role user
-        $role = strtolower(trim($user->role ?? ''));
+        $role = strtolower(trim($user->namaRole()));
 
         // Direktur Utama dapat mengakses semua menu
         if (in_array($role, ['direktur', 'direktur utama'])) {

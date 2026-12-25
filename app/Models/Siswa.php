@@ -2,77 +2,45 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
+#[Fillable([
+    'siswa_id', 'tingkat_id', 'nama', 'email', 'no_hp', 'alamat',
+    'tempat_lahir', 'tgl_lahir', 'gender', 'nama_wali', 'no_hp_wali',
+])]
 class Siswa extends Model
 {
-    protected $table = 'siswas';
-
     protected $primaryKey = 'siswa_id';
 
-    public $incrementing = false;
-
-    protected $keyType = 'int';
-
-    protected $fillable = [
-        'siswa_id',
-        'nama',
-        'email',
-        'no_hp',
-        'alamat',
-        'tanggal_lahir',
-        'jenis_kelamin',
-        'nama_wali',
-        'no_hp_wali',
-        'tingkat',
-        'batch',
-        'tanggal_daftar',
-        'status',
-        'catatan',
-    ];
-
-    protected $casts = [
-        'tanggal_lahir' => 'date',
-        'tanggal_daftar' => 'date',
-    ];
-
-    protected static function booted(): void
+    public function tingkatBahasa()
     {
-        static::creating(function (Siswa $siswa) {
-            if (! empty($siswa->siswa_id)) {
-                return;
-            }
-
-            $prefix = (string) now()->year; // "2026"
-
-            $siswa->siswa_id = DB::transaction(function () use ($prefix) {
-                $last = static::where('siswa_id', 'like', $prefix.'%')
-                    ->orderBy('siswa_id', 'desc')
-                    ->lockForUpdate()
-                    ->first();
-
-                $lastSequence = $last
-                    ? (int) substr((string) $last->siswa_id, strlen($prefix))
-                    : 0;
-
-                $nextNumber = $lastSequence + 1;
-
-                // 2026 + 001 -> 2026001, lalu 2026002, dst.
-                return (int) ($prefix.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT));
-            });
-        });
+        return $this->belongsTo(TingkatBahasa::class, 'tingkat_id', 'tingkat_id');
     }
 
-    public function sertifikasis()
-    {
-        return $this->hasMany(Sertifikasi::class, 'id_siswa', 'siswa_id');
-    }
-
-
-    public function nilai()
+    public function nilais()
     {
         return $this->hasMany(Nilai::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function riwayatTingkats()
+    {
+        return $this->hasMany(RiwayatTingkat::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function sertifikats()
+    {
+        return $this->hasMany(Sertifikat::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function pendaftaranKelas()
+    {
+        return $this->hasMany(PendaftaranKelas::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class, 'siswa_id', 'siswa_id');
     }
 
     public function absensis()
@@ -80,5 +48,31 @@ class Siswa extends Model
         return $this->hasMany(Absensi::class, 'siswa_id', 'siswa_id');
     }
 
-}
+    public function kelas()
+    {
+        return $this->belongsToMany(Kelas::class, 'pendaftaran_kelas', 'siswa_id', 'kelas_id')
+            ->withPivot(['tgl_daftar', 'tgl_keluar', 'status'])
+            ->withTimestamps();
+    }
 
+    public function getTingkatAttribute(): ?string
+    {
+        return $this->tingkatBahasa?->nama_tingkat;
+    }
+
+    // Tidak ada kolom status: aktif = masih terdaftar di kelas, lulus = sudah punya sertifikat
+    public function getStatusAttribute(): string
+    {
+        if ($this->pendaftaranKelas->whereNull('tgl_keluar')->isNotEmpty()) {
+            return 'aktif';
+        }
+
+        return $this->sertifikats->isNotEmpty() ? 'lulus' : 'belum';
+    }
+
+    // Batch = periode dari kelas terakhir
+    public function getBatchAttribute(): ?string
+    {
+        return $this->pendaftaranKelas->sortByDesc('tgl_daftar')->first()?->kelas?->periode?->periode;
+    }
+}

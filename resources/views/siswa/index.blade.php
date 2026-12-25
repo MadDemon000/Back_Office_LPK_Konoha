@@ -8,14 +8,13 @@
         $totalSiswa = $siswas->count();
         $siswaAktif = $siswas->where('status', 'aktif')->count();
         $siswaLulus = $siswas->where('status', 'lulus')->count();
-        $siswaNonaktif = $siswas->whereIn('status', ['cuti', 'keluar'])->count();
+        $siswaNonaktif = $siswas->where('status', 'belum')->count();
 
         // [label, warna badge, warna titik]
         $statusBadge = [
             'aktif' => ['Aktif', 'bg-green-50 text-green-700', 'bg-green-600'],
             'lulus' => ['Lulus', 'bg-blue-50 text-blue-700', 'bg-blue-600'],
-            'cuti' => ['Cuti', 'bg-yellow-50 text-yellow-700', 'bg-yellow-500'],
-            'keluar' => ['Keluar', 'bg-red-50 text-red-700', 'bg-red-600'],
+            'belum' => ['Belum ada kelas', 'bg-yellow-50 text-yellow-700', 'bg-yellow-500'],
         ];
 
         $kontrol = 'w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10';
@@ -46,7 +45,7 @@
         <x-ui.stat label="Siswa Lulus" :value="$siswaLulus" hint="Telah dinyatakan lulus" tone="blue"
             icon="M9 12l2 2 4-4m-2-7l2.2 1.1 2.4-.1.9 2.2 2 1.4-.5 2.4.5 2.4-2 1.4-.9 2.2-2.4-.1L12 21l-2.2-1.1-2.4.1-.9-2.2-2-1.4.5-2.4-.5-2.4 2-1.4.9-2.2 2.4.1L12 3z" />
 
-        <x-ui.stat label="Cuti / Keluar" :value="$siswaNonaktif" hint="Tidak sedang belajar" tone="red"
+        <x-ui.stat label="Belum Ada Kelas" :value="$siswaNonaktif" hint="Belum terdaftar di kelas" tone="red"
             icon="M12 3a9 9 0 100 18 9 9 0 000-18zm0 5v4m0 4h.01" />
     </div>
 
@@ -79,7 +78,7 @@
                     <div class="relative">
                         <select id="filter-tingkat" class="{{ $kontrol }}">
                             <option value="">Semua Tingkat</option>
-                            @foreach($siswas->pluck('tingkat')->filter()->unique()->sort() as $tingkat)
+                            @foreach($siswas->pluck('tingkat')->filter()->unique()->sortDesc() as $tingkat)
                                 <option value="{{ strtolower($tingkat) }}">{{ $tingkat }}</option>
                             @endforeach
                         </select>
@@ -94,8 +93,7 @@
                             <option value="">Semua Status</option>
                             <option value="aktif">Aktif</option>
                             <option value="lulus">Lulus</option>
-                            <option value="cuti">Cuti</option>
-                            <option value="keluar">Keluar</option>
+                            <option value="belum">Belum ada kelas</option>
                         </select>
                         <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -127,22 +125,10 @@
 
                     @foreach($siswas as $s)
                         @php
-                            $payload = [
-                                'siswa_id' => $s->siswa_id,
-                                'nama' => $s->nama,
-                                'email' => $s->email,
-                                'no_hp' => $s->no_hp,
-                                'alamat' => $s->alamat,
-                                'tanggal_lahir' => $s->tanggal_lahir ? \Carbon\Carbon::parse($s->tanggal_lahir)->format('Y-m-d') : '',
-                                'jenis_kelamin' => $s->jenis_kelamin,
-                                'nama_wali' => $s->nama_wali,
-                                'no_hp_wali' => $s->no_hp_wali,
-                                'tingkat' => $s->tingkat,
-                                'batch' => $s->batch,
-                                'tanggal_daftar' => $s->tanggal_daftar ? \Carbon\Carbon::parse($s->tanggal_daftar)->format('Y-m-d') : '',
-                                'status' => $s->status,
-                                'catatan' => $s->catatan,
-                            ];
+                            $payload = $s->only([
+                                'siswa_id', 'nama', 'email', 'no_hp', 'alamat', 'tempat_lahir',
+                                'gender', 'nama_wali', 'no_hp_wali', 'tingkat_id',
+                            ]) + ['tgl_lahir' => $s->tgl_lahir ? \Carbon\Carbon::parse($s->tgl_lahir)->format('Y-m-d') : ''];
 
                             $badge = $statusBadge[$s->status] ?? [ucfirst($s->status), 'bg-slate-100 text-slate-700', 'bg-slate-500'];
                         @endphp

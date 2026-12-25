@@ -54,7 +54,7 @@
 
                 <!-- Profil User -->
                 <?php
-                    $role = strtolower(trim(Auth::user()->role ?? ''));
+                    $role = strtolower(trim(Auth::user()->namaRole()));
 
                     $fotoProfil = match ($role) {
                         'direktur', 'direktur utama' => 'assets/img/direktur.jpg',
@@ -78,7 +78,7 @@
                                 </p>
 
                                 <p class="text-xs text-slate-500">
-                                    {{ Auth::user()->role }}
+                                    {{ Auth::user()->namaRole() }}
 
                                 </p>
                             </div>
@@ -105,7 +105,7 @@
                                 </p>
 
                                 <p class="text-xs text-slate-500 mt-1">
-                                    {{ Auth::user()->role }}
+                                    {{ Auth::user()->namaRole() }}
 
                                 </p>
                             </div>

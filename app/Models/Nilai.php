@@ -2,31 +2,24 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'nilai_id', 'siswa_id', 'tingkat_id', 'kosakata', 'kanji',
+    'tata_bahasa', 'membaca', 'mendengar', 'catatan',
+])]
 class Nilai extends Model
 {
-    protected $table = 'nilais';
+    protected $primaryKey = 'nilai_id';
 
-    protected $fillable = [
-        'siswa_id',
-        'bulan',
-        'nilai_tata_bahasa',
-        'nilai_kanji',
-        'nilai_pendengaran',
-        'nilai_percakapan',
-        'rata_rata',
-        'status',
-        'catatan',
-    ];
-
-    protected $casts = [
-        'rata_rata' => 'decimal:2',
-    ];
-
-    public function siswa(): BelongsTo
+    public function siswa()
     {
         return $this->belongsTo(Siswa::class, 'siswa_id', 'siswa_id');
+    }
+
+    public function tingkatBahasa()
+    {
+        return $this->belongsTo(TingkatBahasa::class, 'tingkat_id', 'tingkat_id');
     }
 }
