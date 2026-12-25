@@ -25,7 +25,7 @@ public function authenticate(Request $request)
     // Memeriksa apakah input berupa email atau Employee ID
     $field = filter_var($request->login, FILTER_VALIDATE_EMAIL)
         ? 'email'
-        : 'employee_id';
+        : 'username';
 
     $credentials = [
         $field => $request->login,
@@ -39,7 +39,7 @@ public function authenticate(Request $request)
     }
 
     return back()->withErrors([
-        'login' => 'Employee ID, email, atau password salah.',
+        'login' => 'Username, Email, atau Password salah.',
     ])->onlyInput('login');
 }
 

@@ -2,86 +2,83 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\Guru;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class GuruController extends Controller
 {
-    // Menampilkan daftar guru
     public function index()
     {
-        $gurus = Guru::orderByDesc('guru_id')->get();
+        $gurus = Guru::with(['employee', 'tingkatBahasa'])->withCount('jadwalDetails')
+            ->orderByDesc('guru_id')->get();
 
         return view('guru.index', compact('gurus'));
     }
 
-    // Menyimpan guru baru (guru_id dibuat otomatis oleh model)
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules(), $this->messages());
+        // Karyawan yang sudah dibuat lewat phpMyAdmin (no. HP sama, belum jadi guru) dipakai ulang
+        $employee = Employee::where('no_hp', $request->no_hp)->whereDoesntHave('guru')->first() ?? new Employee;
+        $data = $this->validasi($request, $employee);
 
-        Guru::create($data);
+        DB::transaction(function () use ($data, $employee) {
+            $employee->fill(Arr::except($data, ['tingkat_id', 'catatan']))->save();
+            Guru::create(['employee_id' => $employee->employee_id] + Arr::only($data, ['tingkat_id', 'catatan']));
+        });
 
-        return redirect()->route('guru.index')
-            ->with('success', 'Guru berhasil ditambahkan.');
+        return redirect()->route('guru.index')->with('success', 'Guru berhasil ditambahkan.');
     }
 
-    // Memperbarui data guru
     public function update(Request $request, Guru $guru)
     {
-        $data = $request->validate($this->rules($guru), $this->messages());
+        $data = $this->validasi($request, $guru->employee);
 
-        $guru->update($data);
+        DB::transaction(function () use ($data, $guru) {
+            $guru->employee->update(Arr::except($data, ['tingkat_id', 'catatan']));
+            $guru->update(Arr::only($data, ['tingkat_id', 'catatan']));
+        });
 
-        return redirect()->route('guru.index')
-            ->with('success', 'Data guru berhasil diperbarui.');
+        return redirect()->route('guru.index')->with('success', 'Data guru berhasil diperbarui.');
     }
 
-    // Menghapus guru
     public function destroy(Guru $guru)
     {
-        $nama = $guru->nama;
+        if ($guru->jadwalDetails()->exists()) {
+            return redirect()->route('guru.index')
+                ->with('error', 'Guru masih punya jadwal mengajar. Ganti atau hapus jadwalnya dulu.');
+        }
 
+        $nama = $guru->nama;
+        $employee = $guru->employee;
         $guru->delete();
 
-        return redirect()->route('guru.index')
-            ->with('success', "Guru {$nama} berhasil dihapus.");
+        // Data karyawan yang punya akun login tetap disimpan
+        if ($employee && ! $employee->user) {
+            $employee->delete();
+        }
+
+        return redirect()->route('guru.index')->with('success', "Guru {$nama} berhasil dihapus.");
     }
 
-    private function rules(?Guru $guru = null): array
+    private function validasi(Request $request, Employee $employee): array
     {
-        return [
-            'employee_id'    => [
-                'nullable', 'string', 'max:30',
-                Rule::unique('gurus', 'employee_id')->ignore($guru?->guru_id, 'guru_id'),
-            ],
-            'nama'           => ['required', 'string', 'max:255'],
-            'email'          => [
-                'nullable', 'email', 'max:255',
-                Rule::unique('gurus', 'email')->ignore($guru?->guru_id, 'guru_id'),
-            ],
-            'no_hp'          => ['nullable', 'string', 'max:25'],
-            'alamat'         => ['nullable', 'string'],
-            'jenis_kelamin'  => ['nullable', Rule::in(['Laki-laki', 'Perempuan'])],
-            'kelas_keahlian' => ['required', Rule::in(['N5', 'N4', 'N3', 'Kaiwa', 'Bunka / Magang'])],
-            'tanggal_masuk'  => ['nullable', 'date'],
-            'status'         => ['required', Rule::in(['aktif', 'cuti', 'nonaktif'])],
-            'catatan'        => ['nullable', 'string'],
-        ];
-    }
+        $unik = fn (string $kolom) => Rule::unique('employees', $kolom)->ignore($employee->employee_id, 'employee_id');
 
-    private function messages(): array
-    {
-        return [
-            'nama.required'           => 'Nama guru wajib diisi.',
-            'email.email'             => 'Format email tidak valid.',
-            'email.unique'            => 'Email sudah dipakai guru lain.',
-            'employee_id.unique'      => 'ID karyawan sudah dipakai guru lain.',
-            'kelas_keahlian.required' => 'Kelas keahlian wajib dipilih.',
-            'kelas_keahlian.in'       => 'Kelas keahlian tidak valid.',
-            'status.required'         => 'Status wajib dipilih.',
-            'status.in'               => 'Status tidak valid.',
-        ];
+        return $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255', $unik('email')],
+            'no_hp' => ['required', 'string', 'max:20', $unik('no_hp')],
+            'gender' => ['required', Rule::in(['L', 'P'])],
+            'tgl_masuk' => ['nullable', 'date'],
+            'tingkat_id' => ['nullable', 'exists:tingkat_bahasas,tingkat_id'],
+            'catatan' => ['nullable', 'string'],
+        ], [
+            'required' => 'Kolom :attribute wajib diisi.',
+            'unique' => ':attribute sudah dipakai.',
+        ]);
     }
 }

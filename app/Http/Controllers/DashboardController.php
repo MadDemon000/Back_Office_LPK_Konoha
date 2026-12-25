@@ -2,19 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Absensi;
-use App\Models\Guru;
-use App\Models\Jadwal;
-use App\Models\Kelas;
-use App\Models\KelasSiswa;
-use App\Models\Nilai;
-use App\Models\Pembayaran;
-use App\Models\Sertifikasi;
-use App\Models\Siswa;
+use App\Models\{Absensi, Guru, JadwalDetail, Kelas, Nilai, Payment, RiwayatTingkat, Sertifikat, Siswa};
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    private const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
     private const NAMA_HARI = [1 => 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
     public function dashboard()
@@ -24,7 +18,7 @@ class DashboardController extends Controller
         $hariIni = self::NAMA_HARI[$sekarang->dayOfWeekIso];
 
         // ---------- Hak akses tampilan (selaras dengan middleware CheckRole) ----------
-        $role = $this->normalisasiRole($user->role ?? '');
+        $role = $this->normalisasiRole($user->namaRole());
         $isGuru = $role === 'guru';
         $lihatAkademik = in_array($role, ['direktur', 'akademik'], true);
         $lihatAdmin = in_array($role, ['direktur', 'admin'], true);
@@ -73,17 +67,11 @@ class DashboardController extends Controller
     private function dataGuru($user, $sekarang, string $hariIni): array
     {
         // Akun guru dihubungkan ke data guru lewat ID karyawan (cadangan: email)
-        $guru = null;
-
-        if (! empty($user->employee_id)) {
-            $guru = Guru::where('employee_id', $user->employee_id)->first();
-        }
-
-        $guru ??= Guru::where('email', $user->email)->first();
+        $guru = $user->employee_id ? Guru::with('employee')->where('employee_id', $user->employee_id)->first() : null;
 
         $kosong = [
             'guruProfil' => $guru,
-            'jadwalMingguan' => collect(Jadwal::HARI)->mapWithKeys(fn ($h) => [$h => collect()]),
+            'jadwalMingguan' => collect(self::HARI)->mapWithKeys(fn ($h) => [$h => collect()]),
             'kelasDiampu' => collect(),
             'sesiBerikutnya' => null,
             'selisihHari' => null,
@@ -91,7 +79,7 @@ class DashboardController extends Controller
             'jumlahSesiHariIni' => 0,
             'siswaSaya' => 0,
             'rataNilaiSaya' => null,
-            'remedialSaya' => 0,
+            'dinilaiSaya' => 0,
             'kehadiranSaya' => null,
         ];
 
@@ -101,47 +89,35 @@ class DashboardController extends Controller
 
         // Aturan sama dengan tab "Jadwal per guru" di halaman Kelas & Jadwal:
         // pengajar sesi, atau wali kelas bila pengajar sesi dikosongkan
-        $jadwalGuru = Jadwal::with(['kelas' => fn ($q) => $q->withCount('siswaAktif')])
-            ->orderBy('jam_mulai')
-            ->get()
-            ->filter(fn ($j) => ($j->guru_id ?: $j->kelas?->guru_id) === $guru->guru_id)
-            ->values();
+        $jadwalGuru = $this->jadwalBerjalan()->where('guru_id', $guru->guru_id)->values();
 
-        $jadwalMingguan = collect(Jadwal::HARI)->mapWithKeys(
+        $jadwalMingguan = collect(self::HARI)->mapWithKeys(
             fn ($h) => [$h => $jadwalGuru->where('hari', $h)->values()]
         );
 
         // Kelas yang diampu: wali kelas atau punya sesi mengajar
-        $idKelas = $jadwalGuru->pluck('kelas_id')->unique();
+        $kelasDiampu = $this->kelasAktif()
+            ->whereIn('kelas_id', $jadwalGuru->pluck('kelas_id')->unique())->values();
 
-        $kelasDiampu = Kelas::withCount('siswaAktif')
-            ->where('status', 'aktif')
-            ->where(fn ($q) => $q->where('guru_id', $guru->guru_id)->orWhereIn('kelas_id', $idKelas))
-            ->orderBy('nama_kelas')
-            ->get();
+        $idSiswa = $kelasDiampu->flatMap(fn ($k) => $k->siswas->whereNull('pivot.tgl_keluar')->pluck('siswa_id'))->unique();
 
-        // Siswa aktif di seluruh kelas yang diampu
-        $idSiswa = KelasSiswa::whereIn('kelas_id', $kelasDiampu->pluck('kelas_id'))
-            ->where('status', 'aktif')
-            ->pluck('siswa_id')
-            ->unique();
-
-        $rataNilai = $idSiswa->isNotEmpty() ? Nilai::whereIn('siswa_id', $idSiswa)->avg('rata_rata') : null;
-        $remedial = $idSiswa->isNotEmpty()
-            ? Nilai::whereIn('siswa_id', $idSiswa)->where('status', 'Remedial')->count()
-            : 0;
+        // Rata-rata dari lima komponen nilai
+        $nilai = Nilai::whereIn('siswa_id', $idSiswa)->get()->map(fn ($n) => collect([
+            $n->kosakata, $n->kanji, $n->tata_bahasa, $n->membaca, $n->mendengar,
+        ])->filter(fn ($v) => $v !== null)->avg())->filter(fn ($v) => $v !== null);
+        $rataNilai = $nilai->avg();
 
         $absensiBulanIni = $idSiswa->isNotEmpty()
             ? Absensi::whereIn('siswa_id', $idSiswa)
-                ->whereBetween('tanggal_absen', [
+                ->whereBetween('tgl', [
                     $sekarang->copy()->startOfMonth()->toDateString(),
                     $sekarang->copy()->endOfMonth()->toDateString(),
                 ])
-                ->pluck('status_kehadiran')
+                ->pluck('kehadiran')
             : collect();
 
         $kehadiran = $absensiBulanIni->isNotEmpty()
-            ? round($absensiBulanIni->filter(fn ($s) => $s === 'Hadir')->count() / $absensiBulanIni->count() * 100)
+            ? round($absensiBulanIni->filter(fn ($s) => strtolower($s) === 'hadir')->count() / $absensiBulanIni->count() * 100)
             : null;
 
         [$sesiBerikutnya, $selisihHari] = $this->cariSesiBerikutnya($jadwalGuru, $sekarang);
@@ -156,7 +132,7 @@ class DashboardController extends Controller
             'jumlahSesiHariIni' => $jadwalGuru->where('hari', $hariIni)->where('status', 'aktif')->count(),
             'siswaSaya' => $idSiswa->count(),
             'rataNilaiSaya' => $rataNilai !== null ? round($rataNilai, 1) : null,
-            'remedialSaya' => $remedial,
+            'dinilaiSaya' => Nilai::whereIn('siswa_id', $idSiswa)->distinct()->count('siswa_id'),
             'kehadiranSaya' => $kehadiran,
         ];
     }
@@ -186,97 +162,90 @@ class DashboardController extends Controller
     // =====================================================================
     // SISWA & GURU (semua role kecuali guru)
     // =====================================================================
+    private function jadwalBerjalan()
+    {
+        $tanggal = now('Asia/Jakarta')->toDateString();
+
+        return JadwalDetail::with(['guru.employee', 'kelas' => fn ($q) => $q->withCount([
+            'siswas as siswa_aktif_count' => fn ($s) => $s->whereNull('pendaftaran_kelas.tgl_keluar'),
+        ])])
+            ->whereHas('jadwalHeader.periode', fn ($q) => $q
+                ->whereDate('tgl_mulai', '<=', $tanggal)->whereDate('tgl_selesai', '>=', $tanggal))
+            ->orderBy('jam_mulai')
+            ->get();
+    }
+
+    private function kelasAktif()
+    {
+        return Kelas::with(['tingkatBahasa', 'periode', 'siswas', 'jadwalDetails.guru.employee'])
+            ->where('status', 'aktif')
+            ->orderBy('nama_kelas')
+            ->get()
+            ->each(function ($k) {
+                $k->siswa_aktif_count = $k->siswas->whereNull('pivot.tgl_keluar')->count();
+                $k->tingkat = $k->tingkatBahasa?->nama_tingkat;
+                $k->batch = $k->periode?->periode;
+                $k->setRelation('guru', $k->jadwalDetails->first()?->guru);
+            });
+    }
+
     private function dataSiswa($sekarang): array
     {
-        $statusSiswa = Siswa::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
-        $tingkatSiswa = Siswa::selectRaw('tingkat, COUNT(*) as total')->groupBy('tingkat')->pluck('total', 'tingkat');
-
-        // Pendaftaran 6 bulan terakhir
+        $siswa = Siswa::with(['tingkatBahasa', 'sertifikats', 'pendaftaranKelas.kelas.periode'])
+            ->orderByDesc('siswa_id')->get();
         $bulan = collect(range(5, 0))->map(fn ($i) => $sekarang->copy()->startOfMonth()->subMonths($i));
-
-        $pendaftar = Siswa::whereRaw('COALESCE(tanggal_daftar, DATE(created_at)) >= ?', [$bulan->first()->toDateString()])
-            ->get(['tanggal_daftar', 'created_at'])
-            ->groupBy(fn ($s) => ($s->tanggal_daftar ?? $s->created_at)->format('Y-m'));
-
-        $grafikPendaftaran = $bulan->map(fn ($b) => [
-            'label' => $b->translatedFormat('M'),
-            'total' => $pendaftar->get($b->format('Y-m'), collect())->count(),
-        ])->values();
+        $perBulan = $siswa->countBy(fn ($s) => $s->created_at?->format('Y-m') ?? '-');
 
         return [
-            'totalSiswa' => $statusSiswa->sum(),
-            'statusSiswa' => $statusSiswa,
-            'tingkatSiswa' => $tingkatSiswa,
-            'grafikPendaftaran' => $grafikPendaftaran,
-            'siswaTerbaru' => Siswa::orderByDesc('siswa_id')->take(5)->get(),
-            'guruAktif' => Guru::where('status', 'aktif')->count(),
+            'totalSiswa' => $siswa->count(),
+            'statusSiswa' => $siswa->countBy(fn ($s) => $s->status),
+            'tingkatSiswa' => $siswa->countBy(fn ($s) => $s->tingkat ?? '-'),
+            'grafikPendaftaran' => $bulan->map(fn ($b) => [
+                'label' => $b->copy()->locale('id')->translatedFormat('M'),
+                'total' => $perBulan->get($b->format('Y-m'), 0),
+            ])->values(),
+            'siswaTerbaru' => $siswa->take(5),
             'totalGuru' => Guru::count(),
         ];
     }
 
-    // =====================================================================
-    // AKADEMIK: kelas, agenda hari ini, sertifikat
-    // =====================================================================
     private function dataAkademik(string $hariIni): array
     {
-        $kelasAktif = Kelas::with('guru')
-            ->withCount('siswaAktif')
-            ->where('status', 'aktif')
-            ->get();
+        $kelasAktif = $this->kelasAktif();
 
-        $agendaHariIni = Jadwal::with(['kelas.guru', 'guru'])
-            ->where('hari', $hariIni)
-            ->where('status', 'aktif')
-            ->orderBy('jam_mulai')
-            ->get();
-
-        $belumSertifikat = Siswa::where('status', 'lulus')->whereDoesntHave('sertifikasis');
+        // Siswa yang sudah lulus suatu tingkat tetapi sertifikatnya belum terbit
+        $belum = RiwayatTingkat::with(['siswa.tingkatBahasa', 'siswa.sertifikats'])
+            ->whereNotNull('tgl_lulus')->latest('tgl_lulus')->get()
+            ->reject(fn ($r) => $r->siswa->sertifikats->contains('tingkat_id', $r->tingkat_id))
+            ->pluck('siswa')->unique('siswa_id')->values();
 
         return [
             'kelasAktif' => $kelasAktif,
-            'kelasTerisi' => $kelasAktif
-                ->sortByDesc(fn ($k) => $k->siswa_aktif_count / max($k->kapasitas, 1))
-                ->take(5)
-                ->values(),
+            'kelasTerisi' => $kelasAktif->sortByDesc(fn ($k) => $k->siswa_aktif_count / max($k->kapasitas, 1))->take(5)->values(),
             'kursiTerisi' => $kelasAktif->sum('siswa_aktif_count'),
             'kursiTotal' => $kelasAktif->sum('kapasitas'),
-            'agendaHariIni' => $agendaHariIni,
-            'totalSertifikat' => Sertifikasi::count(),
-            'sertifikatTerbaru' => Sertifikasi::orderByDesc('id_sertifikat')->take(5)->get(),
-            'jumlahBelumSertifikat' => (clone $belumSertifikat)->count(),
-            'belumSertifikat' => $belumSertifikat->orderByDesc('siswa_id')->take(5)->get(),
+            'agendaHariIni' => $this->jadwalBerjalan()->where('hari', $hariIni)->values(),
+            'sertifikatTerbaru' => Sertifikat::with(['siswa', 'tingkatBahasa'])->latest('tgl_terbit')->take(5)->get(),
+            'jumlahBelumSertifikat' => $belum->count(),
+            'belumSertifikat' => $belum->take(5),
         ];
     }
 
-    // =====================================================================
-    // ADMINISTRASI: pembayaran
-    // =====================================================================
     private function dataPembayaran($sekarang): array
     {
-        $totalTagihan = (int) Pembayaran::sum('jumlah_tagihan');
-        $terkumpul = (int) Pembayaran::sum('jumlah_bayar');
-
-        $belumLunas = Pembayaran::where('status', '!=', 'lunas');
+        $bulanIni = Payment::whereBetween('tgl_pembayaran', [
+            $sekarang->copy()->startOfMonth(), $sekarang->copy()->endOfMonth(),
+        ]);
 
         return [
-            'totalTagihan' => $totalTagihan,
-            'terkumpul' => $terkumpul,
-            'piutang' => max(0, $totalTagihan - $terkumpul),
-            'jumlahBelumLunas' => (clone $belumLunas)->count(),
-            'terlambatBayar' => (clone $belumLunas)
-                ->whereNotNull('tanggal_jatuh_tempo')
-                ->whereDate('tanggal_jatuh_tempo', '<', $sekarang->toDateString())
-                ->count(),
-            'jatuhTempo' => Pembayaran::with('siswa')
-                ->where('status', '!=', 'lunas')
-                ->whereNotNull('tanggal_jatuh_tempo')
-                ->orderBy('tanggal_jatuh_tempo')
-                ->take(5)
-                ->get(),
+            'totalPembayaran' => (float) Payment::sum('nominal'),
+            'jumlahTransaksi' => Payment::count(),
+            'pembayaranBulanIni' => (float) (clone $bulanIni)->sum('nominal'),
+            'transaksiBulanIni' => $bulanIni->count(),
+            'pembayaranTerbaru' => Payment::with(['siswa', 'jenisPembayaran'])->latest('tgl_pembayaran')->take(5)->get(),
         ];
     }
 
-    // Samakan penamaan role dengan middleware CheckRole
     private function normalisasiRole(string $role): string
     {
         return match (strtolower(trim($role))) {

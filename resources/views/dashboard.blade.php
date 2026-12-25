@@ -39,21 +39,21 @@
         $tMerah = 'bg-[#FCEDEF] text-[#C82036]';
 
         $statusSiswaConfig = [
-            'aktif' => ['Aktif', 'bg-emerald-500'],
-            'lulus' => ['Lulus', 'bg-blue-500'],
-            'cuti' => ['Cuti', 'bg-amber-500'],
-            'keluar' => ['Keluar', 'bg-[#c6353b]'],
+            'aktif' => ['Aktif', 'bg-green-600'],
+            'lulus' => ['Lulus', 'bg-blue-600'],
+            'belum' => ['Belum ada kelas', 'bg-yellow-500'],
         ];
         $statusBadge = [
             'aktif' => 'bg-green-50 text-green-700',
             'lulus' => 'bg-blue-50 text-blue-700',
-            'cuti' => 'bg-yellow-50 text-yellow-700',
-            'keluar' => 'bg-red-50 text-red-700',
+            'belum' => 'bg-yellow-50 text-yellow-700',
         ];
         $tingkatBadge = [
             'N5' => 'bg-[#f5a8b7]/25 text-[#a91b30]',
             'N4' => 'bg-[#142344]/10 text-[#142344]',
             'N3' => 'bg-[#344b9b]/15 text-[#344b9b]',
+            'N2' => 'bg-green-50 text-green-700',
+            'N1' => 'bg-amber-50 text-amber-700',
         ];
 
         // ---------- Kartu statistik ----------
@@ -73,7 +73,7 @@
             $stats[] = ['Siswa aktif', $statusSiswa->get('aktif', 0), 'Dari ' . $totalSiswa . ' siswa terdaftar', 'siswa', $tNavy, 'text-[#142344]', $lihatAkademik ? route('siswa.index') : null];
 
             if ($direktur || (! $lihatAkademik && ! $lihatAdmin)) {
-                $stats[] = ['Guru aktif', $guruAktif, 'Dari ' . $totalGuru . ' guru', 'guru', $tHijau, 'text-green-700', $lihatAkademik ? route('guru.index') : null];
+                $stats[] = ['Total guru', $totalGuru, 'Guru terdaftar', 'guru', $tHijau, 'text-green-700', $lihatAkademik ? route('guru.index') : null];
             }
 
             if ($lihatAkademik) {
@@ -83,13 +83,8 @@
             }
 
             if ($lihatAdmin) {
-                if (! $direktur) {
-                    $stats[] = ['Terkumpul', $rpRingkas($terkumpul), 'Dari tagihan ' . $rpRingkas($totalTagihan), 'uang', $tHijau, 'text-green-700', route('pembayaran.index')];
-                }
-                $stats[] = ['Piutang', $rpRingkas($piutang), $jumlahBelumLunas . ' tagihan belum lunas', 'uang', $tMerah, 'text-[#C82036]', route('pembayaran.index')];
-                if (! $direktur) {
-                    $stats[] = ['Terlambat bayar', $terlambatBayar, 'Melewati jatuh tempo', 'peringatan', $tKuning, 'text-amber-600', route('pembayaran.index')];
-                }
+                $stats[] = ['Total pembayaran', $rpRingkas($totalPembayaran), $jumlahTransaksi . ' transaksi', 'uang', $tHijau, 'text-green-700', route('pembayaran.index')];
+                $stats[] = ['Bulan ini', $rpRingkas($pembayaranBulanIni), $transaksiBulanIni . ' transaksi', 'uang', $tKuning, 'text-amber-600', route('pembayaran.index')];
             }
 
             if (! $lihatAkademik && ! $lihatAdmin) {
@@ -151,9 +146,6 @@
                     $chip[] = $jumlahBelumSertifikat . ' siswa menunggu sertifikat';
                 }
             }
-            if ($lihatAdmin && $terlambatBayar > 0) {
-                $chip[] = $terlambatBayar . ' tagihan terlambat bayar';
-            }
             if (! $lihatAkademik && ! $lihatAdmin) {
                 $chip[] = $totalSiswa . ' siswa terdaftar';
             }
@@ -170,7 +162,7 @@
             <div class="max-w-2xl">
                 <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#f5a8b7] ring-1 ring-white/20">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#f5a8b7]"></span>
-                    {{ $user->role }}
+                    {{ $user->namaRole() }}
                 </span>
 
                 <p class="mt-4 text-sm font-semibold text-[#f5a8b7]">{{ $salamJepang }}</p>
@@ -437,8 +429,8 @@
                             <span class="font-bold text-[#142344]">{{ $rataNilaiSaya ?? '-' }}</span>
                         </div>
                         <div class="flex items-center justify-between text-sm">
-                            <span class="text-gray-600">Nilai remedial</span>
-                            <span class="rounded-full px-3 py-0.5 text-xs font-semibold {{ $remedialSaya > 0 ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }}">{{ $remedialSaya }}</span>
+                            <span class="text-gray-600">Siswa sudah dinilai</span>
+                            <span class="rounded-full px-3 py-0.5 text-xs font-semibold bg-green-50 text-green-700">{{ $dinilaiSaya }}</span>
                         </div>
                         <div>
                             <div class="mb-1.5 flex items-center justify-between text-sm">
@@ -551,9 +543,9 @@
                         @endforeach
                     </ul>
 
-                    <div class="mt-5 grid grid-cols-3 gap-2 border-t border-gray-100 pt-4">
-                        @foreach (['N5', 'N4', 'N3'] as $t)
-                            <div class="rounded-xl px-3 py-2.5 text-center {{ $tingkatBadge[$t] }}">
+                    <div class="mt-5 grid grid-cols-5 gap-2 border-t border-gray-100 pt-4">
+                        @foreach (\App\Models\TingkatBahasa::orderByDesc('nama_tingkat')->pluck('nama_tingkat') as $t)
+                            <div class="rounded-xl px-1 py-2.5 text-center {{ $tingkatBadge[$t] ?? 'bg-gray-100 text-gray-700' }}">
                                 <p class="text-xl font-bold leading-none">{{ $tingkatSiswa->get($t, 0) }}</p>
                                 <p class="mt-1 text-xs font-semibold">{{ $t }}</p>
                             </div>
@@ -676,12 +668,12 @@
             @endif
 
             @if ($lihatAdmin)
-                {{-- Tagihan jatuh tempo --}}
+                {{-- Transaksi terbaru --}}
                 <div class="{{ $panel }} {{ $lihatAkademik ? 'xl:col-span-2' : 'xl:col-span-3' }}">
                     <div class="{{ $panelHead }}">
                         <div>
-                            <h2 class="{{ $panelTitle }}">Tagihan jatuh tempo</h2>
-                            <p class="{{ $panelSub }}">5 tagihan belum lunas dengan jatuh tempo terdekat</p>
+                            <h2 class="{{ $panelTitle }}">Transaksi terbaru</h2>
+                            <p class="{{ $panelSub }}">5 pembayaran terakhir</p>
                         </div>
                         <a href="{{ route('pembayaran.index') }}" class="{{ $panelLink }}">Pembayaran</a>
                     </div>
@@ -690,34 +682,21 @@
                             <thead class="{{ $thead }}">
                                 <tr>
                                     <th class="whitespace-nowrap px-5 py-3">Siswa</th>
-                                    <th class="whitespace-nowrap px-5 py-3">Tagihan</th>
-                                    <th class="whitespace-nowrap px-5 py-3">Sisa</th>
-                                    <th class="whitespace-nowrap px-5 py-3">Jatuh tempo</th>
+                                    <th class="whitespace-nowrap px-5 py-3">Jenis</th>
+                                    <th class="whitespace-nowrap px-5 py-3">Nominal</th>
+                                    <th class="whitespace-nowrap px-5 py-3">Status</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">
-                                @forelse ($jatuhTempo as $p)
-                                    @php
-                                        $sisa = max(0, $p->jumlah_tagihan - $p->jumlah_bayar);
-                                        $tempo = \Carbon\Carbon::parse($p->tanggal_jatuh_tempo);
-                                        $terlambat = $tempo->copy()->endOfDay()->isPast();
-                                    @endphp
+                                @forelse ($pembayaranTerbaru as $p)
                                     <tr class="transition hover:bg-gray-50">
-                                        <td class="px-5 py-3 font-semibold text-[#142344]">{{ $p->siswa?->nama ?? 'Siswa #' . $p->siswa_id }}</td>
-                                        <td class="px-5 py-3">
-                                            {{ \App\Models\Pembayaran::JENIS[$p->jenis_pembayaran] ?? ucfirst($p->jenis_pembayaran) }}{{ $p->periode ? ' • ' . $p->periode : '' }}
-                                        </td>
-                                        <td class="whitespace-nowrap px-5 py-3 font-semibold text-gray-800">{{ $rp($sisa) }}</td>
-                                        <td class="whitespace-nowrap px-5 py-3">
-                                            <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $terlambat ? 'bg-red-50 text-red-700' : 'bg-yellow-50 text-yellow-700' }}">
-                                                {{ $terlambat ? 'Terlambat • ' : '' }}{{ $tempo->format('d M Y') }}
-                                            </span>
-                                        </td>
+                                        <td class="px-5 py-3 font-semibold text-[#142344]">{{ $p->siswa?->nama }}</td>
+                                        <td class="px-5 py-3">{{ $p->jenisPembayaran?->nama_pembayaran }}{{ $p->periode ? ' • ' . $p->periode : '' }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3 font-semibold text-gray-800">{{ $rp($p->nominal) }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3">{{ ucfirst($p->status) }}</td>
                                     </tr>
                                 @empty
-                                    <tr>
-                                        <td colspan="4" class="py-12 text-center text-sm text-gray-500">🌸 Tidak ada tagihan yang belum lunas.</td>
-                                    </tr>
+                                    <tr><td colspan="4" class="py-12 text-center text-sm text-gray-500">Belum ada transaksi.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -726,28 +705,17 @@
 
                 {{-- Ringkasan pembayaran --}}
                 <div class="{{ $panel }}">
-                    @php $persenBayar = $persen($terkumpul, $totalTagihan); @endphp
                     <div class="{{ $panelHead }}">
                         <div>
                             <h2 class="{{ $panelTitle }}">Ringkasan pembayaran</h2>
-                            <p class="{{ $panelSub }}">Seluruh tagihan siswa</p>
+                            <p class="{{ $panelSub }}">Seluruh transaksi</p>
                         </div>
                     </div>
-                    <div class="p-5">
-                        <div class="mb-1.5 flex items-center justify-between text-sm">
-                            <span class="text-gray-600">Terkumpul</span>
-                            <span class="font-bold text-green-700">{{ $persenBayar }}%</span>
-                        </div>
-                        <div class="h-2.5 w-full rounded-full bg-gray-200">
-                            <div class="h-2.5 rounded-full bg-green-600" style="width: {{ $persenBayar }}%"></div>
-                        </div>
-                        <dl class="mt-5 space-y-3 text-sm">
-                            <div class="flex items-center justify-between"><dt class="text-gray-600">Total tagihan</dt><dd class="font-bold text-[#142344]">{{ $rp($totalTagihan) }}</dd></div>
-                            <div class="flex items-center justify-between"><dt class="text-gray-600">Terkumpul</dt><dd class="font-bold text-green-700">{{ $rp($terkumpul) }}</dd></div>
-                            <div class="flex items-center justify-between"><dt class="text-gray-600">Piutang</dt><dd class="font-bold text-[#C82036]">{{ $rp($piutang) }}</dd></div>
-                            <div class="flex items-center justify-between border-t border-gray-100 pt-3"><dt class="text-gray-600">Terlambat bayar</dt><dd><span class="rounded-full bg-red-50 px-3 py-0.5 text-xs font-semibold text-red-700">{{ $terlambatBayar }}</span></dd></div>
-                        </dl>
-                    </div>
+                    <dl class="space-y-3 p-5 text-sm">
+                        <div class="flex items-center justify-between"><dt class="text-gray-600">Total pembayaran</dt><dd class="font-bold text-green-700">{{ $rp($totalPembayaran) }}</dd></div>
+                        <div class="flex items-center justify-between"><dt class="text-gray-600">Bulan ini</dt><dd class="font-bold text-[#142344]">{{ $rp($pembayaranBulanIni) }}</dd></div>
+                        <div class="flex items-center justify-between"><dt class="text-gray-600">Jumlah transaksi</dt><dd class="font-bold text-[#142344]">{{ $jumlahTransaksi }}</dd></div>
+                    </dl>
                 </div>
             @endif
 
@@ -800,7 +768,7 @@
                                             <span class="rounded-md px-2.5 py-1 text-xs font-bold {{ $tingkatBadge[$s->tingkat] ?? 'bg-slate-100 text-slate-700' }}">{{ $s->tingkat }}</span>
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-3">{{ $s->batch ?: '-' }}</td>
-                                        <td class="whitespace-nowrap px-5 py-3">{{ $s->tanggal_daftar?->format('d M Y') ?? '-' }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3">{{ $s->created_at?->format('d M Y') ?? '-' }}</td>
                                         <td class="px-5 py-3">
                                             <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $statusBadge[$s->status] ?? 'bg-gray-100 text-gray-700' }}">{{ ucfirst($s->status) }}</span>
                                         </td>
@@ -829,17 +797,17 @@
                                 <tbody class="divide-y divide-gray-100">
                                     @forelse ($sertifikatTerbaru as $sertifikat)
                                         <tr class="transition hover:bg-gray-50">
-                                            <td class="whitespace-nowrap px-5 py-3 font-semibold text-[#142344]">{{ $sertifikat->nomor_sertifikat }}</td>
-                                            <td class="whitespace-nowrap px-5 py-3 font-medium text-gray-800">{{ $sertifikat->nama }}</td>
+                                            <td class="whitespace-nowrap px-5 py-3 font-semibold text-[#142344]">{{ $sertifikat->no_sertifikat }}</td>
+                                            <td class="whitespace-nowrap px-5 py-3 font-medium text-gray-800">{{ $sertifikat->siswa?->nama }}</td>
                                             <td class="px-5 py-3">
-                                                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{{ $sertifikat->tingkat }}</span>
+                                                <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">{{ $sertifikat->tingkatBahasa?->nama_tingkat }}</span>
                                             </td>
-                                            <td class="whitespace-nowrap px-5 py-3">{{ \Carbon\Carbon::parse($sertifikat->tanggal_terbit)->format('d-m-Y') }}</td>
+                                            <td class="whitespace-nowrap px-5 py-3">{{ \Carbon\Carbon::parse($sertifikat->tgl_terbit)->format('d-m-Y') }}</td>
                                             <td class="px-5 py-3">
                                                 <div class="flex items-center justify-center gap-2">
-                                                    <a href="{{ route('sertifikasi.detail', $sertifikat->id_sertifikat) }}"
+                                                    <a href="{{ route('sertifikasi.detail', $sertifikat->id) }}"
                                                         class="rounded-lg bg-[#142344] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#20365f]">Detail</a>
-                                                    <a href="{{ route('sertifikasi.cetak', $sertifikat->id_sertifikat) }}" target="_blank"
+                                                    <a href="{{ route('sertifikasi.cetak', $sertifikat->id) }}" target="_blank"
                                                         class="rounded-lg bg-[#C82036] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#a7192c]">Cetak</a>
                                                 </div>
                                             </td>

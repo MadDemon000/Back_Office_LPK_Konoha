@@ -6,16 +6,9 @@
 
     @php
         $totalGuru = $gurus->count();
-        $guruAktif = $gurus->where('status', 'aktif')->count();
-        $guruCuti = $gurus->where('status', 'cuti')->count();
-        $guruNonaktif = $gurus->where('status', 'nonaktif')->count();
-
-        // [label, warna badge, warna titik]
-        $statusBadge = [
-            'aktif' => ['Aktif', 'bg-green-50 text-green-700', 'bg-green-600'],
-            'cuti' => ['Cuti', 'bg-yellow-50 text-yellow-700', 'bg-yellow-500'],
-            'nonaktif' => ['Nonaktif', 'bg-red-50 text-red-700', 'bg-red-600'],
-        ];
+        $punyaJadwal = $gurus->where('jadwal_details_count', '>', 0)->count();
+        $tanpaJadwal = $totalGuru - $punyaJadwal;
+        $tanpaTingkat = $gurus->whereNull('tingkat_id')->count();
 
         $kontrol = 'w-full appearance-none rounded-xl border border-[#142344]/15 bg-[#F8FAFC] py-3 pl-4 pr-10 text-sm text-[#142344] outline-none transition focus:border-[#C82036] focus:bg-white focus:ring-2 focus:ring-[#C82036]/10';
     @endphp
@@ -39,13 +32,13 @@
         <x-ui.stat label="Total Guru" :value="$totalGuru" hint="Data pengajar terdaftar" tone="navy"
             icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
 
-        <x-ui.stat label="Guru Aktif" :value="$guruAktif" hint="Sedang mengajar" tone="green"
+        <x-ui.stat label="Punya Jadwal" :value="$punyaJadwal" hint="Sudah dijadwalkan" tone="green"
             icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
 
-        <x-ui.stat label="Guru Cuti" :value="$guruCuti" hint="Sementara tidak mengajar" tone="amber"
+        <x-ui.stat label="Belum Dijadwalkan" :value="$tanpaJadwal" hint="Belum punya sesi" tone="amber"
             icon="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
 
-        <x-ui.stat label="Guru Nonaktif" :value="$guruNonaktif" hint="Tidak lagi mengajar" tone="red"
+        <x-ui.stat label="Tanpa Tingkat" :value="$tanpaTingkat" hint="Tingkat belum diisi" tone="red"
             icon="M12 3a9 9 0 100 18 9 9 0 000-18zm0 5v4m0 4h.01" />
     </div>
 
@@ -56,7 +49,7 @@
             <div class="mb-4">
                 <h2 class="text-lg font-bold text-[#142344]">Daftar Guru</h2>
                 <p class="mt-1 text-sm text-gray-500">
-                    Cari guru berdasarkan nama, ID, atau email, lalu saring menurut kelas keahlian dan status.
+                    Cari guru berdasarkan nama, ID, atau email, lalu saring menurut tingkat dan jenis kelamin.
                 </p>
             </div>
 
@@ -76,8 +69,8 @@
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <div class="relative">
                         <select id="filter-kelas" class="{{ $kontrol }}">
-                            <option value="">Semua Kelas Keahlian</option>
-                            @foreach($gurus->pluck('kelas_keahlian')->filter()->unique()->sort() as $keahlian)
+                            <option value="">Semua Tingkat</option>
+                            @foreach($gurus->map(fn ($g) => $g->tingkatBahasa?->nama_tingkat)->filter()->unique()->sortDesc() as $keahlian)
                                 <option value="{{ strtolower($keahlian) }}">{{ $keahlian }}</option>
                             @endforeach
                         </select>
@@ -89,10 +82,9 @@
 
                     <div class="relative">
                         <select id="filter-status" class="{{ $kontrol }}">
-                            <option value="">Semua Status</option>
-                            <option value="aktif">Aktif</option>
-                            <option value="cuti">Cuti</option>
-                            <option value="nonaktif">Nonaktif</option>
+                            <option value="">Semua Gender</option>
+                            <option value="L">Laki-laki</option>
+                            <option value="P">Perempuan</option>
                         </select>
                         <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -112,9 +104,9 @@
                         <th class="whitespace-nowrap px-5 py-4 font-semibold">Nama Guru</th>
                         <th class="whitespace-nowrap px-5 py-4 font-semibold">Email</th>
                         <th class="whitespace-nowrap px-5 py-4 font-semibold">No. HP</th>
-                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Kelas Keahlian</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Tingkat</th>
                         <th class="whitespace-nowrap px-5 py-4 font-semibold">Tanggal Masuk</th>
-                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Status</th>
+                        <th class="whitespace-nowrap px-5 py-4 font-semibold">Jenis Kelamin</th>
                         <th class="whitespace-nowrap px-5 py-4 text-center font-semibold">Aksi</th>
                     </tr>
                 </thead>
@@ -123,52 +115,25 @@
 
                     @foreach($gurus as $g)
                         @php
+                            $e = $g->employee;
+                            $masuk = $e?->tgl_masuk ? \Carbon\Carbon::parse($e->tgl_masuk) : null;
                             $payload = [
-                                'guru_id' => $g->guru_id,
-                                'employee_id' => $g->employee_id,
-                                'nama' => $g->nama,
-                                'email' => $g->email,
-                                'no_hp' => $g->no_hp,
-                                'alamat' => $g->alamat,
-                                'kelas_keahlian' => $g->kelas_keahlian,
-                                'jenis_kelamin' => $g->jenis_kelamin,
-                                'tanggal_masuk' => $g->tanggal_masuk ? \Carbon\Carbon::parse($g->tanggal_masuk)->format('Y-m-d') : '',
-                                'status' => $g->status,
-                                'catatan' => $g->catatan,
+                                'guru_id' => $g->guru_id, 'nama' => $e?->nama, 'email' => $e?->email,
+                                'no_hp' => $e?->no_hp, 'gender' => $e?->gender, 'tgl_masuk' => $masuk?->format('Y-m-d'),
+                                'tingkat_id' => $g->tingkat_id, 'catatan' => $g->catatan,
                             ];
-
-                            $badge = $statusBadge[$g->status] ?? [ucfirst($g->status), 'bg-slate-100 text-slate-700', 'bg-slate-500'];
                         @endphp
 
                         <tr class="guru-row transition duration-150 hover:bg-[#F5A8B7]/10"
-                            data-kelas="{{ strtolower($g->kelas_keahlian ?? '') }}" data-status="{{ $g->status }}">
-
-                            <td class="px-5 py-4 text-gray-500">{{ $loop->iteration }}</td>
-
+                            data-kelas="{{ strtolower($g->tingkatBahasa?->nama_tingkat ?? '') }}" data-status="{{ $e?->gender }}">
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">{{ $loop->iteration }}</td>
                             <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">{{ $g->guru_id }}</td>
-
                             <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#142344]">{{ $g->nama }}</td>
-
-                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">{{ $g->email ?: '-' }}</td>
-
-                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $g->no_hp ?: '-' }}</td>
-
-                            <td class="px-5 py-4">
-                                <span class="inline-flex whitespace-nowrap rounded-md bg-[#EAF0FA] px-3 py-1 text-xs font-semibold text-[#142344]">
-                                    {{ $g->kelas_keahlian }}
-                                </span>
-                            </td>
-
-                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">
-                                {{ $g->tanggal_masuk ? \Carbon\Carbon::parse($g->tanggal_masuk)->format('d/m/Y') : '-' }}
-                            </td>
-
-                            <td class="px-5 py-4">
-                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold {{ $badge[1] }}">
-                                    <span class="h-1.5 w-1.5 rounded-full {{ $badge[2] }}"></span>
-                                    {{ $badge[0] }}
-                                </span>
-                            </td>
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-500">{{ $e?->email ?: '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $e?->no_hp ?: '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $g->tingkatBahasa?->nama_tingkat ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $masuk?->format('d M Y') ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 text-gray-600">{{ $e?->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
 
                             <td class="whitespace-nowrap px-5 py-4 text-center">
                                 <div class="flex items-center justify-center gap-2">
@@ -208,8 +173,7 @@
 
     {{-- ===== INFORMASI ===== --}}
     <x-ui.info title="Informasi Guru">
-        ID guru dibuat otomatis saat data disimpan. Guru yang terdaftar dapat dipilih sebagai wali kelas atau
-        pengajar sesi pada menu Kelas &amp; Jadwal. Data yang dihapus tidak dapat dikembalikan.
+        ID guru dibuat otomatis saat data disimpan. Guru yang terdaftar dapat dipilih sebagai pengajar sesi pada menu Kelas &amp; Jadwal. Data yang dihapus tidak dapat dikembalikan.
     </x-ui.info>
 
     {{-- ===== MODAL ===== --}}

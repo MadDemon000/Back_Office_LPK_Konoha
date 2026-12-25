@@ -2,26 +2,20 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['absensi_id', 'jadwal_d_id', 'siswa_id', 'tgl', 'kehadiran', 'keterangan'])]
 class Absensi extends Model
 {
-    protected $table = 'absensis';
+    protected $primaryKey = 'absensi_id';
 
-    protected $fillable = [
-        'siswa_id',
-        'tanggal_absen',
-        'sesi',
-        'status_kehadiran',
-        'catatan',
-    ];
+    public function jadwalDetail()
+    {
+        return $this->belongsTo(JadwalDetail::class, 'jadwal_d_id', 'jadwal_d_id');
+    }
 
-    protected $casts = [
-        'tanggal_absen' => 'date',
-    ];
-
-    public function siswa(): BelongsTo
+    public function siswa()
     {
         return $this->belongsTo(Siswa::class, 'siswa_id', 'siswa_id');
     }

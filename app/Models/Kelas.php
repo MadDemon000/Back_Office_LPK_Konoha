@@ -2,65 +2,43 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'kelas_id', 'periode_id', 'tingkat_id', 'nama_kelas',
+    'kapasitas', 'ruangan', 'status',
+])]
 class Kelas extends Model
 {
-    public const TINGKAT = ['N5', 'N4', 'N3'];
-    public const STATUS = ['aktif', 'selesai', 'nonaktif'];
+    protected $primaryKey = 'kelas_id';
 
     protected $table = 'kelas';
-    protected $primaryKey = 'kelas_id';
-    public $incrementing = false;
-    protected $keyType = 'string';
 
-    protected $fillable = [
-        'kelas_id', 'nama_kelas', 'tingkat', 'batch', 'guru_id', 'kapasitas',
-        'tanggal_mulai', 'tanggal_selesai', 'status', 'catatan',
-    ];
-
-    protected $casts = [
-        'tanggal_mulai' => 'date',
-        'tanggal_selesai' => 'date',
-        'kapasitas' => 'integer',
-    ];
-
-    // kelas_id otomatis: KLS2026001, KLS2026002, dst.
-    protected static function booted(): void
+    public function periode()
     {
-        static::creating(function (Kelas $kelas) {
-            if (! empty($kelas->kelas_id)) {
-                return;
-            }
-
-            $prefix = 'KLS' . now()->year;
-
-            $last = static::where('kelas_id', 'like', $prefix . '%')->max('kelas_id');
-            $next = $last ? (int) substr($last, strlen($prefix)) + 1 : 1;
-
-            $kelas->kelas_id = $prefix . str_pad((string) $next, 3, '0', STR_PAD_LEFT);
-        });
+        return $this->belongsTo(Periode::class, 'periode_id', 'id');
     }
 
-    public function guru()
+    public function tingkatBahasa()
     {
-        return $this->belongsTo(Guru::class, 'guru_id', 'guru_id');
+        return $this->belongsTo(TingkatBahasa::class, 'tingkat_id', 'tingkat_id');
     }
 
-    public function jadwals()
+    public function jadwalDetails()
     {
-        return $this->hasMany(Jadwal::class, 'kelas_id', 'kelas_id');
+        return $this->hasMany(JadwalDetail::class, 'kelas_id', 'kelas_id');
+    }
+
+    public function pendaftaranKelas()
+    {
+        return $this->hasMany(PendaftaranKelas::class, 'kelas_id', 'kelas_id');
     }
 
     public function siswas()
     {
-        return $this->belongsToMany(Siswa::class, 'kelas_siswa', 'kelas_id', 'siswa_id', 'kelas_id', 'siswa_id')
-            ->withPivot('id', 'tanggal_gabung', 'status')
+        return $this->belongsToMany(Siswa::class, 'pendaftaran_kelas', 'kelas_id', 'siswa_id')
+            ->withPivot(['tgl_daftar', 'tgl_keluar', 'status'])
             ->withTimestamps();
-    }
-
-    public function siswaAktif()
-    {
-        return $this->siswas()->wherePivot('status', 'aktif');
     }
 }
